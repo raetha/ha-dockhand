@@ -8,11 +8,13 @@ Home Assistant only validates that file for core integrations, and the rules cha
 
 | Check | Where | Catches |
 |---|---|---|
-| `scripts/check_quality_scale.py` | CI (`quality-scale` job), `scripts/run_tests.sh --full` | A rule Home Assistant added or retired that `quality_scale.yaml` doesn't match; an unknown status; a `todo`/`exempt` rule with no reason given |
+| `scripts/check_quality_scale.py` | CI (`quality-scale` job), `scripts/run_tests.sh --full` | A rule Home Assistant added or retired that `quality_scale.yaml` doesn't match; an unknown status; a `todo`/`exempt` rule with no reason given; a `quality_scale` tier in `manifest.json` other than the highest one the rules support |
 | `mypy` with `mypy.ini` (Home Assistant core's strict settings) | CI (`tests` job), `run_tests.sh --full` | **strict-typing** — including missing `@override` and use of deprecated Home Assistant APIs |
 | `pytest --cov-fail-under=100` | CI (`tests` job), `run_tests.sh --full` | Any line no test runs (**test-coverage** itself asks for 95%) |
 | hassfest | CI | Manifest, translations, and `quality_scale.yaml` syntax |
 | `tests/test_config_flow.py` translation tests | pytest | **entity-translations**, **exception-translations**, **icon-translations** keys out of sync |
+
+`manifest.json` declares the tier as `quality_scale` (a standard manifest key, checked by hassfest), and the README's Quality Scale badge reads it from `main`, so it shows the released tier. The tier is our own assessment: Home Assistant doesn't review custom integrations. A rule going back to `todo` fails the check until the manifest's tier is lowered to match, which lowers the badge with the next release.
 
 `check_quality_scale.py` fetches the rule list from Home Assistant core's `dev` branch (`script/hassfest/quality_scale.py`, the same list hassfest uses), so a new rule can fail CI on a commit that didn't touch anything. That's intended: it's the signal to review the new rule.
 

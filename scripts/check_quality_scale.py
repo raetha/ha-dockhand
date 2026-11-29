@@ -8,6 +8,9 @@ dev branch) and fails if quality_scale.yaml:
   - is missing a rule, or lists one core no longer has
   - has a status other than done / todo / exempt
   - has a todo or exempt rule without a comment saying why
+  - doesn't support the tier manifest.json declares as `quality_scale`: the
+    highest tier whose rules, and every lower tier's, are all done or exempt.
+    The README's Quality Scale badge reads that key, so this keeps it honest.
 
 It doesn't judge whether a rule marked done really is done — that's the
 audit in docs/quality-scale.md.
@@ -18,6 +21,7 @@ Usage:
                                                       # quality_scale.py
 """
 
+import json
 import re
 import sys
 import urllib.request
@@ -29,7 +33,9 @@ RULES_URL = (
 )
 REPO_ROOT = Path(__file__).resolve().parent.parent
 QUALITY_SCALE_YAML = REPO_ROOT / "custom_components/dockhand/quality_scale.yaml"
+MANIFEST = REPO_ROOT / "custom_components/dockhand/manifest.json"
 STATUSES = {"done", "todo", "exempt"}
+TIERS = ("bronze", "silver", "gold", "platinum")
 
 
 def core_rules(source: str) -> dict[str, str]:
@@ -62,6 +68,20 @@ def our_rules(text: str) -> dict[str, tuple[str, bool]]:
     return rules
 
 
+def earned_tier(expected: dict[str, str], ours: dict[str, tuple[str, bool]]) -> str:
+    """The highest tier whose rules, and every lower tier's, are done or exempt."""
+    earned = "no_score"
+    for tier in TIERS:
+        if any(
+            ours.get(name, ("todo", False))[0] not in {"done", "exempt"}
+            for name, rule_tier in expected.items()
+            if rule_tier == tier
+        ):
+            break
+        earned = tier
+    return earned
+
+
 def main() -> int:
     if len(sys.argv) > 1:
         source = Path(sys.argv[1]).read_text(encoding="utf-8")
@@ -87,13 +107,21 @@ def main() -> int:
         elif status != "done" and not has_comment:
             problems.append(f"{name}: {status} without a comment saying why")
 
+    earned = earned_tier(expected, ours)
+    declared = json.loads(MANIFEST.read_text(encoding="utf-8")).get("quality_scale")
+    if declared != earned:
+        problems.append(
+            f"manifest.json declares quality_scale {declared!r}, but the rules "
+            f"support {earned!r}"
+        )
+
     if problems:
-        print("quality_scale.yaml is out of date with Home Assistant's rules:")
+        print("The quality scale needs attention:")
         print("\n".join(f"  - {p}" for p in problems))
         print("See docs/quality-scale.md for how to review a new or changed rule.")
         return 1
     todo = [name for name, (status, _) in ours.items() if status == "todo"]
-    print(f"quality_scale.yaml covers all {len(expected)} rules.")
+    print(f"quality_scale.yaml covers all {len(expected)} rules; tier {earned}.")
     if todo:
         print(f"Still todo: {', '.join(todo)}")
     return 0
