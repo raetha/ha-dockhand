@@ -9,6 +9,7 @@ Covers: _request (all paths), async_probe, API endpoint URL construction,
 
 from __future__ import annotations
 
+import logging
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock
 
@@ -25,13 +26,14 @@ from custom_components.dockhand.api import (
 )
 
 
-def _resp(status=200, json_data=None, text=""):
+def _resp(status=200, json_data=None, text="", content_type=""):
     r = MagicMock()
     r.status = status
+    r.headers = {"Content-Type": content_type} if content_type else {}
     r.json = (
         AsyncMock(return_value=json_data)
         if json_data is not None
-        else AsyncMock(side_effect=Exception("no json"))
+        else AsyncMock(side_effect=ValueError("no json"))
     )
     r.text = AsyncMock(return_value=text)
     return r
@@ -100,9 +102,33 @@ async def test_request_200_returns_json():
     assert r == {"k": "v"}
 
 
-async def test_request_200_no_json_returns_text():
-    r = await _client(_session(_resp(200, text="plain")))._request("GET", "/api/x")
-    assert r == "plain"
+async def test_request_200_web_page_is_not_dockhands_api(caplog):
+    """Home Assistant's own page for a Dockhand app answers 200 with HTML."""
+    page = "<!DOCTYPE html><html><head><title>Home Assistant</title>"
+    resp = _resp(200, text=page, content_type="text/html; charset=utf-8")
+    with (
+        caplog.at_level(logging.DEBUG, logger="custom_components.dockhand.api"),
+        pytest.raises(
+            DockhandUnexpectedResponseError, match="a web page that isn't Dockhand"
+        ) as err,
+    ):
+        await _client(_session(resp))._request("GET", "/api/x")
+    assert "HTTP 200, text/html" in str(err.value)
+    assert "check that the API URL" in str(err.value)
+    assert "Home Assistant</title>" in caplog.text
+
+
+async def test_request_200_other_text_is_not_dockhands_api():
+    with pytest.raises(DockhandUnexpectedResponseError, match="something that") as err:
+        await _client(_session(_resp(200, text="plain")))._request("GET", "/api/x")
+    assert "no content type" in str(err.value)
+
+
+async def test_request_body_that_cannot_be_read_still_raises():
+    resp = _resp(200)
+    resp.text = AsyncMock(side_effect=UnicodeDecodeError("utf-8", b"", 0, 1, "x"))
+    with pytest.raises(DockhandUnexpectedResponseError):
+        await _client(_session(resp))._request("GET", "/api/x")
 
 
 async def test_request_correct_url_constructed():
@@ -150,9 +176,42 @@ async def test_request_accept_json_without_token():
 
 async def test_probe_success_calls_host_with_no_env_param():
     c = _client(token="dh_tok")
-    c._request = AsyncMock(return_value={"hostname": "docker-host"})
+    c._request = AsyncMock(
+        return_value={"hostname": "docker-host", "platform": "linux"}
+    )
     await c.async_probe()
     c._request.assert_called_once_with("GET", "/api/host")
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [
+        ({"result": "ok"}, "an object with result"),
+        ({"hostname": "h"}, "an object with hostname"),
+        ({}, "no keys"),
+    ],
+)
+async def test_probe_refuses_an_answer_that_isnt_dockhands(answer, message):
+    c = _client()
+    c._request = AsyncMock(return_value=answer)
+    with pytest.raises(DockhandUnexpectedResponseError, match=message):
+        await c.async_probe()
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [
+        ({"error": "Environment not found"}, "Dockhand said: Environment not found"),
+        ({"message": "nope"}, "Dockhand said: nope"),
+        (None, "got nothing"),
+        ("text", "got str 'text'"),
+    ],
+)
+async def test_unexpected_shapes_say_what_came_back(answer, message):
+    c = _client()
+    c._request = AsyncMock(return_value=answer)
+    with pytest.raises(DockhandUnexpectedResponseError, match=message):
+        await c._get_list("/api/x")
 
 
 async def test_probe_propagates_auth_error():

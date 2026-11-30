@@ -74,6 +74,7 @@
     },
     "error": {
       "cannot_connect": "Nie można połączyć się z Dockhand. Sprawdź adres URL API i połączenie sieciowe.",
+      "not_dockhand": "Ten adres odpowiedział, ale nie jako API Dockhand. Wpisz własny adres i port Dockhand, a nie stronę Home Assistant ani stronę logowania przed nim; w przypadku aplikacji Dockhand w Home Assistant zobacz dokumentację konfiguracji.",
       "invalid_auth": "Nieprawidłowy token API. Upewnij się, że skopiowałeś pełny token zaczynający się od dh_.",
       "already_configured": "Ta instancja Dockhand jest już skonfigurowana."
     },

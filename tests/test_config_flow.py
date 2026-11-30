@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import logging
 from pathlib import Path
 
 import pytest
@@ -26,7 +27,10 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.dockhand.api import DockhandAuthError
+from custom_components.dockhand.api import (
+    DockhandAuthError,
+    DockhandUnexpectedResponseError,
+)
 
 from .conftest import fast_coordinator, patch_setup, slow_coordinator
 from custom_components.dockhand.config_flow import _options_schema
@@ -162,6 +166,26 @@ async def test_step_user_connection_error_shows_cannot_connect(hass: HomeAssista
         )
     assert result["type"] == FlowResultType.FORM
     assert result["errors"]["base"] == "cannot_connect"
+
+
+async def test_step_user_address_that_isnt_dockhand_says_so(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+):
+    """Home Assistant's own page for a Dockhand app answers, but isn't Dockhand."""
+    result = await hass.config_entries.flow.async_init(
+        "dockhand", context={"source": "user"}
+    )
+    err = DockhandUnexpectedResponseError("/api/host answered with a web page")
+    with (
+        caplog.at_level(logging.DEBUG, logger="custom_components.dockhand"),
+        _patch_client(probe_side_effect=err),
+    ):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], BASE_CONNECTION
+        )
+    assert result["type"] == FlowResultType.FORM
+    assert result["errors"]["base"] == "not_dockhand"
+    assert "connection check failed: /api/host answered with a web page" in caplog.text
 
 
 async def test_step_user_no_input_shows_form(hass: HomeAssistant):
