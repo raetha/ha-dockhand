@@ -66,6 +66,47 @@ class DockhandAuthError(DockhandError):
     """
 
 
+async def _not_json(
+    resp: ClientResponse, method: str, path: str
+) -> DockhandUnexpectedResponseError:
+    """The error for a successful answer that isn't JSON: almost always an
+    address that isn't Dockhand's API, such as Home Assistant's own page for
+    an app (`/app/...`) or a reverse proxy's login page. The start of the
+    body goes to the debug log, so a report can show what answered."""
+    content_type = resp.headers.get("Content-Type", "") if resp.headers else ""
+    try:
+        body = await resp.text()
+    except Exception:  # noqa: BLE001 - only for the log line
+        body = ""
+    _LOGGER.debug(
+        "Dockhand: %s %s answered HTTP %s (%s), not JSON: %r",
+        method,
+        path,
+        resp.status,
+        content_type or "no content type",
+        body[:300],
+    )
+    what = "a web page" if "html" in content_type.lower() else "something"
+    return DockhandUnexpectedResponseError(
+        f"{path} answered with {what} that isn't Dockhand's API "
+        f"(HTTP {resp.status}, {content_type or 'no content type'}): "
+        "check that the API URL is Dockhand's own address"
+    )
+
+
+def _describe(value: Any) -> str:
+    """What came back instead of the expected list or object, for errors."""
+    if isinstance(value, dict):
+        error = value.get("error") or value.get("message")
+        if isinstance(error, str) and error:
+            return f"Dockhand said: {error[:200]}"
+        keys = ", ".join(sorted(map(str, value))[:5])
+        return f"an object with {keys or 'no keys'}"
+    if value is None:
+        return "nothing"
+    return f"{type(value).__name__} {str(value)[:100]!r}"
+
+
 class DockhandClient:
     """Client for interacting with the Dockhand API.
 
@@ -125,8 +166,8 @@ class DockhandClient:
             await self._raise_for_status(resp, method, path)
             try:
                 return await resp.json(content_type=None)
-            except Exception:
-                return await resp.text()
+            except ValueError:
+                raise await _not_json(resp, method, path) from None
 
     @asynccontextmanager
     async def async_open_activity_stream(self) -> AsyncIterator[ClientResponse]:
@@ -152,14 +193,18 @@ class DockhandClient:
         """GET an endpoint whose response is a JSON array."""
         result = await self._request("GET", path)
         if not isinstance(result, list):
-            raise DockhandUnexpectedResponseError(f"{path}: not a list")
+            raise DockhandUnexpectedResponseError(
+                f"{path}: expected a list, got {_describe(result)}"
+            )
         return result
 
     async def _get_dict(self, path: str) -> dict[str, Any]:
         """GET an endpoint whose response is a JSON object."""
         result = await self._request("GET", path)
         if not isinstance(result, dict):
-            raise DockhandUnexpectedResponseError(f"{path}: not an object")
+            raise DockhandUnexpectedResponseError(
+                f"{path}: expected an object, got {_describe(result)}"
+            )
         return result
 
     # ------------------------------------------------------------------ #
@@ -181,8 +226,18 @@ class DockhandClient:
         "environment": null, no per-environment or Docker data at all.
         Smaller and more constant than /api/schedules, which returns
         however many schedules the user happens to have configured.
+
+        The answer must look like Dockhand's (a `hostname` and a `platform`),
+        so an address that answers 200 with something else, such as Home
+        Assistant's own page for a Dockhand app, isn't taken for Dockhand.
         """
-        await self._request("GET", "/api/host")
+        host = await self._get_dict("/api/host")
+        if not isinstance(host.get("hostname"), str) or not isinstance(
+            host.get("platform"), str
+        ):
+            raise DockhandUnexpectedResponseError(
+                f"/api/host: not Dockhand's answer, got {_describe(host)}"
+            )
 
     # ------------------------------------------------------------------ #
     # Read endpoints
