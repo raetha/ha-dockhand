@@ -133,6 +133,7 @@ async def test_container_switch_resumes_a_paused_container():
         ({"id": 1, "type": "env_report"}, False, False, False),
         ({"id": 1, "type": "stack_deploy"}, False, False, False),
         ({"id": 3, "type": "container_start"}, True, True, False),
+        ({"id": 1, "type": "build_cache_prune"}, True, True, False),
         ({"id": 2, "type": "system_cleanup"}, True, True, True),
         ({"id": 3, "type": "system_cleanup"}, True, False, False),
         ({"id": 6, "type": "deploy_log_reconcile"}, True, False, False),
