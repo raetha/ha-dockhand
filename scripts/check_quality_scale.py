@@ -24,7 +24,10 @@ Usage:
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
 
 RULES_URL = (
@@ -36,6 +39,10 @@ QUALITY_SCALE_YAML = REPO_ROOT / "custom_components/dockhand/quality_scale.yaml"
 MANIFEST = REPO_ROOT / "custom_components/dockhand/manifest.json"
 STATUSES = {"done", "todo", "exempt"}
 TIERS = ("bronze", "silver", "gold", "platinum")
+# Seconds to wait before each retry of the download. Rate limits and server
+# errors usually clear within a minute; anything still failing after these
+# (a moved URL, a long outage) fails the check rather than waiting on.
+RETRY_DELAYS = (15, 60)
 
 
 def core_rules(source: str) -> dict[str, str]:
@@ -82,12 +89,40 @@ def earned_tier(expected: dict[str, str], ours: dict[str, tuple[str, bool]]) -> 
     return earned
 
 
+def _retryable(err: Exception) -> bool:
+    """A rate limit, a server error or a network failure: worth another try.
+    Anything else (404 from a moved file, 403) won't fix itself."""
+    if isinstance(err, urllib.error.HTTPError):
+        return err.code == 429 or err.code >= 500
+    return isinstance(err, urllib.error.URLError | TimeoutError | ConnectionError)
+
+
+def fetch_rules(
+    url: str = RULES_URL, sleep: Callable[[float], None] = time.sleep
+) -> str:
+    """Core's quality_scale.py, retried a fixed number of times."""
+    for attempt, delay in enumerate((*RETRY_DELAYS, None), start=1):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as resp:
+                body: bytes = resp.read()
+                return body.decode()
+        except Exception as err:
+            if delay is None or not _retryable(err):
+                raise
+            print(
+                f"Fetching the rule list failed ({err}); retry {attempt} of "
+                f"{len(RETRY_DELAYS)} in {delay}s.",
+                file=sys.stderr,
+            )
+            sleep(delay)
+    raise AssertionError("unreachable")
+
+
 def main() -> int:
     if len(sys.argv) > 1:
         source = Path(sys.argv[1]).read_text(encoding="utf-8")
     else:
-        with urllib.request.urlopen(RULES_URL, timeout=30) as resp:
-            source = resp.read().decode()
+        source = fetch_rules()
     expected = core_rules(source)
     ours = our_rules(QUALITY_SCALE_YAML.read_text(encoding="utf-8"))
 
