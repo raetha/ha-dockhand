@@ -123,6 +123,9 @@
       "host_docker_version": {
         "default": "mdi:docker"
       },
+      "state_since": {
+        "default": "mdi:clock-outline"
+      },
       "uptime": {
         "default": "mdi:clock-start"
       },

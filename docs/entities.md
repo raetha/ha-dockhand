@@ -17,6 +17,7 @@ myenv                                       ← Environment device
 │   └── myenv – Containers – mycontainer   ← Container device
 │       ├── switch  (primary — no suffix)
 │       ├── sensor.State
+│       ├── sensor.State since         ← disabled by default
 │       ├── sensor.Health              ← only if container has a healthcheck
 │       ├── button.Restart
 │       ├── update                     ← if container updates enabled
@@ -145,6 +146,7 @@ The container's device shows its image's version where a physical device shows i
 | Entity | Type | Notes |
 |---|---|---|
 | State | sensor | One of Docker's states: `created`, `running`, `paused`, `restarting`, `removing`, `exited` or `dead` (shown translated; anything else Docker might add later shows as unknown). Attributes include `image`, `networks`, `tags` (see [Tags](#tags)), `exit_code` while the container is exited, `restart_count` while it's restarting (Dockhand only counts restarts then), and `system_container` (`true` for Dockhand's own container and Hawser agents) |
+| State since | sensor | When the container entered its current state: when it started while it runs (or is paused or restarting), when it stopped otherwise, and when it was created if it never ran. A timestamp, so dashboards show it as "3 hours ago", and it stays right across Home Assistant restarts, unlike the State sensor's own last change. Read from Docker's details for the container when it's first seen and whenever its state changes or it restarts, never on every poll, and only for the containers where it's turned on. Disabled by default; turn it on for every container with **State since** under **Container entities** in Configure |
 | Health | sensor | `healthy`, `unhealthy` or `starting`. Only created for containers with a Docker healthcheck configured — enabled by default |
 | Vulnerabilities | sensor | Diagnostic: total findings in the container's image, from Dockhand's own scans (Dockhand 1.0.59+). Created for every container while **Vulnerability scanning** is on for the environment; unknown until the image has been scanned. Disabled by default; turning on **Vulnerabilities** under **Container entities** in Configure turns it and the four below on for every container |
 | Critical, High, Medium, Low vulnerabilities | sensor | Findings of each severity, the same way |

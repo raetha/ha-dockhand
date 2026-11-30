@@ -263,6 +263,40 @@ CONTAINER_VULNERABILITY_SUFFIXES = tuple(
     f"_{key}" for key in CONTAINER_VULNERABILITY_SENSORS.values()
 )
 
+# Docker states in which a container's StartedAt says how long it has been in
+# that state; in the others its FinishedAt does.
+_STARTED_STATES = frozenset({"running", "paused", "restarting"})
+
+
+def container_state_since_unique_id(entry_id: str, env_id: int, name: str) -> str:
+    return f"{entry_id}_{env_id}_container_{name}_state_since"
+
+
+def container_state_key(container: dict) -> tuple[Any, ...]:
+    """What has to change for a container's "state since" to move: a new
+    container (recreated, so a new id), a new state, or a restart, which
+    keeps the state but starts it again."""
+    return (container.get("id"), container.get("state"), container.get("restartCount"))
+
+
+def container_state_since(inspect: dict, container: dict) -> datetime | None:
+    """When the container entered its current state, from Docker's inspect
+    data: when it started while it runs (or is paused or restarting), when
+    it stopped otherwise, and when it was created if it never ran. Docker
+    writes 0001-01-01 for a time that never happened."""
+    raw_state = inspect.get("State")
+    state: dict[str, Any] = raw_state if isinstance(raw_state, dict) else {}
+    status = state.get("Status") or container.get("state")
+    raw = state.get("StartedAt" if status in _STARTED_STATES else "FinishedAt")
+    when = dt_util.parse_datetime(raw) if isinstance(raw, str) else None
+    if when is not None and when.year > 1:
+        return when
+    created = container.get("created")
+    if status == "created" and isinstance(created, int | float) and created > 0:
+        return dt_util.utc_from_timestamp(created)
+    return None
+
+
 # The stack totals Dockhand reports (GET /api/stack-stats): the container
 # set without memory cache and percent, which Dockhand doesn't give for a
 # stack, plus how many of its containers are running.

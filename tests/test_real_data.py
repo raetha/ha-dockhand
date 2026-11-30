@@ -37,8 +37,10 @@ from .test_config_flow import _patch_full_setup
 FIXTURE = Path(__file__).parent / "fixtures" / "dockhand_environment.json"
 
 # Unknown here for a reason: a Hawser Standard connection has no agent to
-# have been seen, and an event entity has no state until an event.
-EXPECTED_UNKNOWN = {"hawser_last_seen", "docker_event"}
+# have been seen, an event entity has no state until an event, and when a
+# container entered its state comes from Docker's inspect data, which the
+# fixture (coordinator data, set up without fetching) doesn't hold.
+EXPECTED_UNKNOWN = {"hawser_last_seen", "docker_event", "state_since"}
 # Unavailable here for a reason: events are streamed, not polled; nothing
 # has an update to install; and Dockhand reports no resource use for a
 # stack with nothing running (staging and backup), so only its Running
