@@ -18,6 +18,7 @@
 
 ### Internal
 
+- Development tools updated: Ruff 0.17.6 and Home Assistant's hassfest check.
 - The manifest declares the integration's quality scale tier (Platinum, by our own assessment of `quality_scale.yaml`), shown as a badge in the README; the quality scale check fails if the declared tier stops matching the rules.
 - The license names the copyright holder as Elias Hunt (raetha).
 
