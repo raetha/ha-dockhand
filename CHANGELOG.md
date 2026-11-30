@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- Dockhand 1.0.60's build cache prune schedules get a translated type and an Enabled switch, like image prune schedules, alongside their Run button.
 - The repair for data Dockhand couldn't provide names what failed in your language (for example "Git stacks, container runtime settings") rather than internal names like `git_stacks`.
 
 ### Internal
