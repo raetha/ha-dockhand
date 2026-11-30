@@ -921,7 +921,14 @@ _SCHEDULE_TYPES_WITHOUT_RUN = frozenset({"env_report", "stack_deploy"})
 # deploy switches already control them), repo_* (Dockhand stops listing them
 # once off, so the switch would remove itself), env_report (no toggle route).
 _TOGGLEABLE_SCHEDULE_TYPES = frozenset(
-    {"container_start", "container_stop", "env_update_check", "image_prune", "backup"}
+    {
+        "container_start",
+        "container_stop",
+        "env_update_check",
+        "image_prune",
+        "build_cache_prune",
+        "backup",
+    }
 )
 # Built-in cleanup jobs Dockhand lets you pause (by id); the rest always run.
 _TOGGLEABLE_SYSTEM_SCHEDULE_IDS = frozenset({1, 2, 4, 5})
@@ -1504,7 +1511,8 @@ def _ensure_hub_devices(
     Currently manages the Schedules hub and individual devices for genuinely
     global schedules only (`environmentId is None` — system_cleanup jobs and
     destination-scoped repo_prune/check/verify). Env-scoped schedules
-    (container_update, git_stack_sync, env_update_check, image_prune, backup)
+    (container_update, git_stack_sync, env_update_check, image_prune,
+    build_cache_prune, backup)
     are handled by _ensure_env_devices instead, parented to that environment's
     own Schedules group — see that function and `_schedule_group_device`.
     As Dockhand adds other instance-level features (global settings, system
