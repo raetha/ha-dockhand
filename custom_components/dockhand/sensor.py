@@ -60,6 +60,7 @@ from .helpers import (
     _stack_has_system_container,
     _volume_device,
     already_registered,
+    container_state_since_unique_id,
     image_groups,
     image_tag,
     image_unique_id,
@@ -216,6 +217,19 @@ async def async_setup_entry(
                 )
                 if not _already_registered("sensor", state_sensor.unique_id):
                     new.append(state_sensor)
+                if container.get("name"):
+                    new += _unregistered(
+                        [
+                            DockhandContainerStateSinceSensor(
+                                fast,
+                                entry.entry_id,
+                                env_id,
+                                env_name,
+                                base_url,
+                                container,
+                            )
+                        ]
+                    )
                 if env_container_vulnerabilities is not None and container.get("name"):
                     new += _unregistered(
                         [
@@ -1344,6 +1358,46 @@ class DockhandContainerHealthSensor(BaseFastContainerSensor):
     def native_value(self) -> str | None:
         health = (self._container() or {}).get("health")
         return health if health in CONTAINER_HEALTH_STATES else None
+
+
+class DockhandContainerStateSinceSensor(BaseFastContainerSensor):
+    """When the container entered its current state: when it started while
+    it runs, when it stopped otherwise. Dashboards show it as "3 hours ago",
+    and unlike the State sensor's last change it survives Home Assistant
+    restarting. Read from Docker's inspect data only when the container's
+    state changes (the coordinator's _async_state_since), so it's disabled
+    by default and costs nothing until it's turned on."""
+
+    _attr_translation_key = "state_since"
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(
+        self,
+        coordinator: DockhandFastCoordinator,
+        entry_id: str,
+        env_id: int,
+        env_name: str,
+        base_url: str,
+        container: dict,
+    ) -> None:
+        super().__init__(coordinator, entry_id, env_id, env_name, base_url, container)
+        self._attr_unique_id = container_state_since_unique_id(
+            self._entry_id, env_id, self._container_name
+        )
+
+    def _since(self) -> datetime | None:
+        known = _coordinator_env(self.coordinator.data, self._env_id).get("state_since")
+        return (known or {}).get(self._container_name)
+
+    @property
+    @override
+    def native_value(self) -> datetime | None:
+        return self._since()
+
+    @override
+    def _update_inputs(self) -> Any:
+        return (super()._update_inputs(), self._since())
 
 
 class DockhandContainerVulnerabilitySensor(BaseFastContainerSensor):

@@ -52,6 +52,7 @@ OPTIONAL_ENTITIES: dict[str, tuple[str, ...]] = {
         "docker_event",
         "pause",
         "container_auto_update",
+        "state_since",
         "vulnerabilities",
     ),
     "stack": ("git_stack_auto_deploy",),

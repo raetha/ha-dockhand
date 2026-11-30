@@ -468,6 +468,9 @@
       "host_docker_version": {
         "name": "Docker 版本"
       },
+      "state_since": {
+        "name": "状态开始时间"
+      },
       "uptime": {
         "name": "正常运行时间"
       },
@@ -1031,6 +1034,7 @@
         "docker_event": "Docker 事件",
         "pause": "暂停",
         "container_auto_update": "自动更新",
+        "state_since": "状态开始时间",
         "vulnerabilities": "漏洞"
       }
     },

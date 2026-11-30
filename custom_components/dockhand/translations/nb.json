@@ -468,6 +468,9 @@
       "host_docker_version": {
         "name": "Docker-versjon"
       },
+      "state_since": {
+        "name": "Tilstand siden"
+      },
       "uptime": {
         "name": "Oppetid"
       },
@@ -1031,6 +1034,7 @@
         "docker_event": "Docker-hendelse",
         "pause": "Sett på pause",
         "container_auto_update": "Automatisk oppdatering",
+        "state_since": "Tilstand siden",
         "vulnerabilities": "Sårbarheter"
       }
     },

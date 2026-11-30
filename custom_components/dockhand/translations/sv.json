@@ -468,6 +468,9 @@
       "host_docker_version": {
         "name": "Docker-version"
       },
+      "state_since": {
+        "name": "Tillstånd sedan"
+      },
       "uptime": {
         "name": "Drifttid"
       },
@@ -1031,6 +1034,7 @@
         "docker_event": "Docker-händelse",
         "pause": "Pausa",
         "container_auto_update": "Automatisk uppdatering",
+        "state_since": "Tillstånd sedan",
         "vulnerabilities": "Sårbarheter"
       }
     },

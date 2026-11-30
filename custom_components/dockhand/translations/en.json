@@ -468,6 +468,9 @@
       "host_docker_version": {
         "name": "Docker version"
       },
+      "state_since": {
+        "name": "State since"
+      },
       "uptime": {
         "name": "Uptime"
       },
@@ -1031,6 +1034,7 @@
         "docker_event": "Docker event",
         "pause": "Pause",
         "container_auto_update": "Auto update",
+        "state_since": "State since",
         "vulnerabilities": "Vulnerabilities"
       }
     },

@@ -7,6 +7,7 @@ from typing import Any, override
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -38,6 +39,9 @@ from .helpers import (
     _coordinator_env,
     _extract_runtime_config,
     async_common_texts,
+    container_state_key,
+    container_state_since,
+    container_state_since_unique_id,
     create_issue,
 )
 
@@ -372,6 +376,10 @@ class DockhandFastCoordinator(_TimedCoordinator[dict[str, Any]]):
         self._tag_catalog: dict[int, tags.Tag] = {}
         self._tag_assignments: dict[int, tuple[dict, dict]] = {}
         self._tags_read_at: dict[int | None, float] = {}
+        # Per environment and container name: the state key it was last
+        # read for (helpers.container_state_key) and when it entered that
+        # state, so Docker's inspect data is only read again on a change.
+        self._state_since: dict[int, dict[str, tuple[tuple[Any, ...], Any]]] = {}
         super().__init__(
             hass,
             _LOGGER,
@@ -710,6 +718,11 @@ class DockhandFastCoordinator(_TimedCoordinator[dict[str, Any]]):
             )
         }
         container_tags, stack_tags = await self._async_tags(env_id, containers, stacks)
+        state_since = (
+            None
+            if "containers" in failures
+            else await self._async_state_since(env_id, containers)
+        )
         self._apply_system_check_results(
             env_id,
             containers,
@@ -727,12 +740,75 @@ class DockhandFastCoordinator(_TimedCoordinator[dict[str, Any]]):
             "pending_update_details": pending_update_details,
             "container_tags": container_tags,
             "stack_tags": stack_tags,
+            "state_since": state_since,
             # Checked by __init__.py's _build_live_sets before an empty
             # list counts as grounds for cleanup. Unconfirmed emptiness
             # isn't a failure, so it raises no repair issue.
             "fetch_failures": failures,
             "unconfirmed": unconfirmed,
         }
+
+    async def _async_state_since(
+        self, env_id: int, containers: list[dict]
+    ) -> dict[str, Any]:
+        """When each container entered its current state, for the containers
+        whose State since sensor is enabled. The containers list doesn't
+        say, so each one's inspect data is read, but only when it's first
+        seen or its state changes (helpers.container_state_key), a few at a
+        time. A failed read is tried again on the next poll."""
+        registry = er.async_get(self.hass)
+        entry_id = self.config_entry.entry_id if self.config_entry else ""
+
+        def enabled(name: str) -> bool:
+            entity_id = registry.async_get_entity_id(
+                "sensor",
+                DOMAIN,
+                container_state_since_unique_id(entry_id, env_id, name),
+            )
+            entity = registry.async_get(entity_id) if entity_id else None
+            return entity is not None and entity.disabled_by is None
+
+        wanted = {
+            c["name"]: c
+            for c in containers
+            if isinstance(c, dict) and c.get("name") and enabled(c["name"])
+        }
+        known = {
+            name: value
+            for name, value in self._state_since.get(env_id, {}).items()
+            if name in wanted
+        }
+        self._state_since[env_id] = known
+        stale = [
+            c
+            for name, c in wanted.items()
+            if name not in known or known[name][0] != container_state_key(c)
+        ]
+        if stale:
+            limit = asyncio.Semaphore(4)
+
+            async def read(container: dict) -> None:
+                async with limit:
+                    try:
+                        inspect = await self.client.async_get_container_inspect(
+                            env_id, container["id"]
+                        )
+                    except Exception as err:  # noqa: BLE001 - retried next poll
+                        _LOGGER.debug(
+                            "Dockhand: couldn't read when %s (env=%s) changed "
+                            "state: %s",
+                            container["name"],
+                            env_id,
+                            err,
+                        )
+                        return
+                known[container["name"]] = (
+                    container_state_key(container),
+                    container_state_since(inspect, container),
+                )
+
+            await asyncio.gather(*(read(c) for c in stale))
+        return {name: value for name, (_, value) in known.items()}
 
     async def async_refresh_environment(self, env_id: int) -> None:
         """Re-fetch one environment's containers, stacks and update flags,
