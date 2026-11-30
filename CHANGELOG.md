@@ -15,6 +15,8 @@
 
 ### Fixed
 
+- Setup no longer accepts an address that answers with something other than Dockhand, such as Home Assistant's own page for a Dockhand app (`/app/...`), which used to leave an instance that looked set up but never showed any data. It now says the address isn't Dockhand's API, and the debug log shows what answered and why setup refused it.
+- When Dockhand answers with something that isn't its API (a login page, a proxy error), the entities show as unavailable and the error says what answered, instead of everything quietly showing nothing.
 - Dockhand 1.0.60's build cache prune schedules get a translated type and an Enabled switch, like image prune schedules, alongside their Run button.
 - The repair for data Dockhand couldn't provide names what failed in your language (for example "Git stacks, container runtime settings") rather than internal names like `git_stacks`.
 

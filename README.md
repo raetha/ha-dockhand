@@ -62,6 +62,8 @@ Test builds show their own version (for example `1.11.3-dev.42`) in Home Assista
 4. The integration probes the server. If authentication is enabled you'll be prompted for an **API token** — generate one in Dockhand under **Profile → API tokens**
 5. Enable any optional features (schedules, images, volumes, networks, container updates). All of these can be changed later via **Configure**
 
+Within a minute you should see, under the Dockhand device on the integration's page, a device for each Dockhand environment and, beneath those, one for each container and stack, each with its entities (a container's **State**, for example). [Entities](https://github.com/raetha/ha-dockhand/blob/main/docs/entities.md) shows the full layout. If the Dockhand device is all there is, or its entities are unavailable, the integration isn't getting data from Dockhand: the integration's card says why, and [Troubleshooting](https://github.com/raetha/ha-dockhand/blob/main/docs/troubleshooting.md) covers the usual causes.
+
 To change the URL, SSL setting, or API token after setup, use **Reconfigure** (three-dot menu on the integration card)
 
 ---
