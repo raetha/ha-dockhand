@@ -1552,6 +1552,26 @@ def test_untagged_images_are_one_entity_with_a_translated_name():
     assert sensor.extra_state_attributes["tags"] == []
 
 
+def test_untagged_images_stay_at_0_when_there_are_none():
+    """Untagged images come with updates and go with prunes; the entity
+    stays meanwhile, so its statistics aren't orphaned each time."""
+    sensor = _make_image([IMAGE], "<none>")
+    assert sensor.native_value == 0
+    assert sensor.extra_state_attributes == {
+        "tags": [],
+        "digests": [],
+        "size_bytes": None,
+        "created": None,
+        "containers": [],
+        "version": None,
+        "vendor": None,
+        "title": None,
+        "source": None,
+    }
+    # A repository's own entity still has no state once its images are gone.
+    assert _make_image([], "nginx").native_value is None
+
+
 def test_image_lists_the_containers_using_it():
     """Matched by image ID, whichever form the container gives it in."""
     fast = _fast_coord(
@@ -2612,6 +2632,23 @@ async def test_setup_entry_creates_one_image_entity_per_repository(hass):
         if type(e).__name__ in ("DockhandImageSensor", "DockhandUntaggedImagesSensor")
     ]
     assert sorted(e.unique_id for e in image_entities) == [
+        f"{ENTRY_ID}_{ENV_ID}_image_<none>",
+        f"{ENTRY_ID}_{ENV_ID}_image_nginx",
+    ]
+
+
+async def test_setup_entry_always_creates_the_untagged_entity(hass):
+    from custom_components.dockhand.sensor import async_setup_entry
+
+    entry = _make_image_setup_entry(hass, [IMAGE])
+    add_entities = MagicMock()
+    await async_setup_entry(hass, entry, add_entities)
+    created = [e for call in add_entities.call_args_list for e in call.args[0]]
+    assert sorted(
+        e.unique_id
+        for e in created
+        if type(e).__name__ in ("DockhandImageSensor", "DockhandUntaggedImagesSensor")
+    ) == [
         f"{ENTRY_ID}_{ENV_ID}_image_<none>",
         f"{ENTRY_ID}_{ENV_ID}_image_nginx",
     ]

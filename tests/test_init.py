@@ -832,7 +832,9 @@ def test_removes_images_group_when_disabled(hass: HomeAssistant):
     assert not _device_exists(hass, dev.id)
 
 
-def test_removes_empty_images_group_when_enabled(hass: HomeAssistant):
+def test_keeps_images_group_without_images_when_enabled(hass: HomeAssistant):
+    """The Untagged sensor stays with no untagged images (or none at all),
+    so its Images group stays too."""
     entry = _make_entry(hass, data={"enable_images": True})
     entry.runtime_data = _make_runtime_data(
         fast_data={1: {"stats": ENV1_STATS, "containers": [], "stacks": []}},
@@ -843,7 +845,7 @@ def test_removes_empty_images_group_when_enabled(hass: HomeAssistant):
     )
     dev = _add_device(hass, entry, f"{entry.entry_id}_env_1_Images")
     _cleanup_stale_registry(hass, entry)
-    assert not _device_exists(hass, dev.id)
+    assert _device_exists(hass, dev.id)
 
 
 def test_preserves_populated_images_group_when_enabled(hass: HomeAssistant):
@@ -1062,6 +1064,30 @@ def test_removes_stale_volume_entity(hass: HomeAssistant):
     ent = _add_entity(hass, entry, f"{entry.entry_id}_1_volume_mydata")
     _cleanup_stale_registry(hass, entry)
     assert not _entity_exists(hass, ent.entity_id)
+
+
+def test_untagged_images_entity_survives_their_prune(hass: HomeAssistant):
+    """No untagged images left (pruned): the Untagged entity stays, so its
+    statistics aren't orphaned; a repository whose images are gone goes."""
+    entry = _make_entry(hass)
+    entry.runtime_data = _make_runtime_data(
+        fast_data={1: {"containers": [], "stacks": []}},
+        slow_data={
+            "environments": {
+                1: {
+                    "images": [{"id": "sha256:1", "repoTags": ["nginx:latest"]}],
+                    "networks": [],
+                    "volumes": [],
+                }
+            },
+            "schedules": [],
+        },
+    )
+    untagged = _add_entity(hass, entry, f"{entry.entry_id}_1_image_<none>")
+    gone = _add_entity(hass, entry, f"{entry.entry_id}_1_image_redis")
+    _cleanup_stale_registry(hass, entry)
+    assert _entity_exists(hass, untagged.entity_id)
+    assert not _entity_exists(hass, gone.entity_id)
 
 
 def test_stale_and_live_in_same_env(hass: HomeAssistant):

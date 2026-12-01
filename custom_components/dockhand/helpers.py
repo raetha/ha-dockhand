@@ -1062,6 +1062,17 @@ def image_repositories(image: dict) -> list[str]:
     return [UNTAGGED_IMAGES]
 
 
+def image_repository_names(images: list) -> list[str]:
+    """The repositories with an image entity: each one with images, and
+    always UNTAGGED_IMAGES, since untagged images come with every update and
+    go with every prune; an entity that came and went with them would leave
+    its statistics orphaned each time."""
+    names = list(image_groups(images))
+    if UNTAGGED_IMAGES not in names:
+        names.append(UNTAGGED_IMAGES)
+    return names
+
+
 def image_groups(images: list) -> dict[str, list[dict]]:
     """Each repository's images, each image once, as Dockhand lists them:
     one entry per repository, whatever its tags or how often it's pulled."""

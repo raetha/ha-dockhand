@@ -62,6 +62,7 @@ from .helpers import (
     already_registered,
     container_state_since_unique_id,
     image_groups,
+    image_repository_names,
     image_tag,
     image_unique_id,
     network_unique_id,
@@ -492,7 +493,7 @@ async def async_setup_entry(
                 )
 
             if enable_images:
-                for repository in image_groups(env_data.get("images") or []):
+                for repository in image_repository_names(env_data.get("images") or []):
                     image_sensor = (
                         DockhandUntaggedImagesSensor
                         if repository == UNTAGGED_IMAGES
@@ -2473,7 +2474,10 @@ class DockhandImageSensor(BaseSlowEnvSensor):
         images = self._images()
         if not images:
             return {}
-        newest = images[0]
+        return self._attributes(images)
+
+    def _attributes(self, images: list[dict]) -> dict[str, Any]:
+        newest = images[0] if images else {}
         tags = [
             image_tag(tag)
             for img in images
@@ -2558,6 +2562,19 @@ class DockhandUntaggedImagesSensor(DockhandImageSensor):
             UNTAGGED_IMAGES,
         )
         del self._attr_name
+
+    @property
+    @override
+    def native_value(self) -> int | None:
+        """0 with no untagged images: the entity stays (see
+        helpers.image_repository_names), and none of them is in use."""
+        value = super().native_value
+        return 0 if value is None else value
+
+    @property
+    @override
+    def extra_state_attributes(self) -> dict[str, Any]:
+        return self._attributes(self._images())
 
 
 class DockhandNetworkSensor(BaseSlowEnvSensor):

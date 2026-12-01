@@ -75,7 +75,7 @@ from .helpers import (
     _ensure_hub_devices,
     _instance_device,
     _stack_has_system_container,
-    image_groups,
+    image_repository_names,
     image_unique_id,
     network_unique_id,
 )
@@ -990,7 +990,7 @@ def _build_live_sets(entry: DockhandConfigEntry) -> dict[str, Any]:
             if "images" not in env_failures:
                 if "images" not in (env_data.get("unconfirmed") or set()):
                     images_fetch_ok_env_ids.add(env_id)
-                for repository in image_groups(env_data.get("images") or []):
+                for repository in image_repository_names(env_data.get("images") or []):
                     image_uids.add(image_unique_id(entry.entry_id, env_id, repository))
                     images_group_env_ids.add(env_id)
             if "networks" not in env_failures:

@@ -207,7 +207,7 @@ One entity per repository, as Dockhand's Images page lists them, living under th
 | Entity | Type | Notes |
 |---|---|---|
 | *repository* | sensor | Named for the repository (e.g. `jellyfin/jellyfin`), covering every image of it: `jellyfin/jellyfin:latest` and `:10.9` are one entity. State is how many containers use its images (0 = unused, a candidate for pruning). Attributes: `tags` (the tags in this repository, e.g. `latest`, newest image first), `containers` (the containers using them), `digests`, `size_bytes` (the largest image's, as Dockhand shows it), `created` (the newest image's), and the newest image's `version`, `vendor`, `title` and `source` labels. An image tagged in two repositories counts in both |
-| Untagged | sensor | Every image without a tag or a digest's repository (Dockhand's `<none>` group): dangling layers left by pulls and builds, the ones Prune unused images removes first |
+| Untagged | sensor | Every image without a tag or a digest's repository (Dockhand's `<none>` group): dangling layers left by pulls and builds, the ones Prune unused images removes first. Always there while images are enabled, at 0 when there are none: they come with every update and go with every prune, and an entity that came and went with them would leave its statistics orphaned each time |
 
 ### Network (optional, 600 s)
 
