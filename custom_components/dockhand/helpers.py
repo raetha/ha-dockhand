@@ -1759,11 +1759,16 @@ PRUNE_RESOURCES: dict[str, str] = {
     "images": "ImagesDeleted",
     "volumes": "VolumesDeleted",
     "networks": "NetworksDeleted",
+    "build_cache": "CachesDeleted",
 }
 
 
 async def async_prune_environment(
-    data: Any, env_id: int, resources: Iterable[str], all_images: bool
+    data: Any,
+    env_id: int,
+    resources: Iterable[str],
+    all_images: bool,
+    all_build_cache: bool = False,
 ) -> dict[str, int]:
     """Prune `resources` in one environment (the dockhand.prune action and the
     Prune buttons), then re-read what it changed. Returns the space freed and
@@ -1774,7 +1779,12 @@ async def async_prune_environment(
         if resource not in wanted:
             continue
         report = await async_dockhand_action(
-            data.client.async_prune(env_id, resource, all_images=all_images)
+            data.client.async_prune(
+                env_id,
+                resource,
+                all_images=all_images,
+                all_build_cache=all_build_cache,
+            )
         )
         response[f"{resource}_deleted"] = len(report.get(field) or [])
         response["space_reclaimed"] += int(report.get("SpaceReclaimed") or 0)

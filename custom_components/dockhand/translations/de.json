@@ -761,6 +761,9 @@
       },
       "image_pruning": {
         "name": "Image-Bereinigung"
+      },
+      "build_cache_pruning": {
+        "name": "Build-Cache-Bereinigung"
       }
     },
     "button": {
@@ -799,6 +802,9 @@
       },
       "prune_volumes": {
         "name": "Ungenutzte Volumes bereinigen"
+      },
+      "prune_build_cache": {
+        "name": "Build-Cache bereinigen"
       }
     },
     "number": {
@@ -836,6 +842,13 @@
         "state": {
           "dangling": "Nur verwaiste Images",
           "all": "Alle ungenutzten Images"
+        }
+      },
+      "build_cache_prune_mode": {
+        "name": "Build-Cache-Bereinigungsmodus",
+        "state": {
+          "dangling": "Nur verwaister Cache",
+          "all": "Gesamter ungenutzter Cache"
         }
       },
       "default_vulnerability_scanner": {
@@ -983,6 +996,10 @@
         "all_images": {
           "name": "Alle ungenutzten Images",
           "description": "Auch getaggte Images löschen, die kein Container verwendet, nicht nur hängende (ungetaggte)."
+        },
+        "all_build_cache": {
+          "name": "Gesamter ungenutzter Build-Cache",
+          "description": "Auch nicht mehr verwendeten Build-Cache löschen, nicht nur verwaisten. Beim Deploy gebaute Stacks bauen dann beim nächsten Deploy jeden Dienst neu."
         }
       }
     },
@@ -1007,7 +1024,8 @@
         "containers": "Gestoppte Container",
         "images": "Images",
         "volumes": "Ungenutzte Volumes",
-        "networks": "Ungenutzte Netzwerke"
+        "networks": "Ungenutzte Netzwerke",
+        "build_cache": "Build-Cache"
       }
     },
     "environment_entities": {
@@ -1020,6 +1038,7 @@
         "prune_containers": "Gestoppte Container bereinigen",
         "prune_networks": "Ungenutzte Netzwerke bereinigen",
         "prune_volumes": "Ungenutzte Volumes bereinigen",
+        "prune_build_cache": "Build-Cache bereinigen",
         "pinned_digest_updates": "Updates für gepinnte Digests",
         "held_updates": "Zurückgehaltene Updates",
         "hawser_agent_version": "Hawser-Agent-Version",

@@ -500,16 +500,25 @@ class DockhandClient:
         return result if isinstance(result, dict) else {}
 
     async def async_prune(
-        self, env_id: int, resource: str, *, all_images: bool = False
+        self,
+        env_id: int,
+        resource: str,
+        *,
+        all_images: bool = False,
+        all_build_cache: bool = False,
     ) -> dict[str, Any]:
         """POST /api/prune/{resource} for one environment, where resource is
-        containers (stopped ones), images, volumes or networks. Returns
-        Docker's prune report. Images default to dangling ones only."""
+        containers (stopped ones), images, volumes, networks or build_cache
+        (Dockhand 1.0.60+, at /api/prune/build-cache). Returns Docker's
+        prune report. Images and build cache default to dangling ones only."""
         query = f"env={_q(env_id)}"
         if resource == "images":
             query += f"&dangling={'false' if all_images else 'true'}"
+        if resource == "build_cache":
+            query += f"&all={'true' if all_build_cache else 'false'}"
+        path = resource.replace("_", "-")
         result = await self._request(
-            "POST", f"/api/prune/{_q(resource)}?{query}", timeout_seconds=600
+            "POST", f"/api/prune/{_q(path)}?{query}", timeout_seconds=600
         )
         if not isinstance(result, dict):
             raise DockhandUnexpectedResponseError(f"prune {resource}")
@@ -797,6 +806,38 @@ class DockhandClient:
         }
         await self._request(
             "POST", f"/api/environments/{_q(env_id)}/image-prune", json=body
+        )
+
+    async def async_get_build_cache_prune_settings(self, env_id: int) -> dict[str, Any]:
+        """GET /api/environments/{id}/build-cache-prune (Dockhand 1.0.60+):
+        {enabled, cronExpression, pruneMode ("dangling" | "all"), until,
+        reservedSpace}. Older Dockhand answers 404, which leaves the build
+        cache settings unread and their entities uncreated."""
+        result = await self._request(
+            "GET", f"/api/environments/{_q(env_id)}/build-cache-prune"
+        )
+        settings = result.get("settings") if isinstance(result, dict) else None
+        return settings if isinstance(settings, dict) else {}
+
+    async def async_set_build_cache_prune_settings(
+        self, env_id: int, settings: dict[str, Any]
+    ) -> None:
+        """POST /api/environments/{id}/build-cache-prune; it replaces every
+        field (an absent `until` or `reservedSpace` is cleared), so callers
+        send the current ones too."""
+        body = {
+            key: settings[key]
+            for key in (
+                "enabled",
+                "cronExpression",
+                "pruneMode",
+                "until",
+                "reservedSpace",
+            )
+            if key in settings
+        }
+        await self._request(
+            "POST", f"/api/environments/{_q(env_id)}/build-cache-prune", json=body
         )
 
     async def async_get_scanner_setting(self, env_id: int | None) -> str | None:

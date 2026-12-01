@@ -482,6 +482,8 @@ async def test_recreate_container_tolerates_a_non_object_reply(action_client):
         ("images", False, "/api/prune/images?env=1&dangling=true"),
         ("images", True, "/api/prune/images?env=1&dangling=false"),
         ("volumes", True, "/api/prune/volumes?env=1"),
+        ("build_cache", False, "/api/prune/build-cache?env=1&all=false"),
+        ("build_cache", True, "/api/prune/build-cache?env=1&all=true"),
     ],
 )
 async def test_prune_returns_dockers_report(
@@ -491,7 +493,9 @@ async def test_prune_returns_dockers_report(
         "success": True,
         "result": {"SpaceReclaimed": 5},
     }
-    report = await action_client.async_prune(1, resource, all_images=all_images)
+    report = await action_client.async_prune(
+        1, resource, all_images=all_images, all_build_cache=all_images
+    )
     assert report == {"SpaceReclaimed": 5}
     assert action_client._request.call_args.args == ("POST", path)
 
@@ -1090,6 +1094,28 @@ async def test_environment_settings_requests(client_with_mock_request):
             {"enabled": False, "pruneMode": "all"},
         ),
         (
+            c.async_set_build_cache_prune_settings(
+                5,
+                {
+                    "enabled": True,
+                    "cronExpression": "0 3 * * 0",
+                    "pruneMode": "all",
+                    "until": "336h",
+                    "reservedSpace": 1024,
+                    "lastPruned": "2026-11-29T03:00:00Z",
+                },
+            ),
+            "POST",
+            "/api/environments/5/build-cache-prune",
+            {
+                "enabled": True,
+                "cronExpression": "0 3 * * 0",
+                "pruneMode": "all",
+                "until": "336h",
+                "reservedSpace": 1024,
+            },
+        ),
+        (
             c.async_set_scanner(5, "trivy"),
             "POST",
             "/api/settings/scanner",
@@ -1107,6 +1133,8 @@ async def test_environment_settings_reads(client_with_mock_request):
     c._request.return_value = {"settings": {"enabled": True, "pruneMode": "all"}}
     assert (await c.async_get_image_prune_settings(5))["pruneMode"] == "all"
     assert c._request.call_args.args[1] == "/api/environments/5/image-prune"
+    assert (await c.async_get_build_cache_prune_settings(5))["pruneMode"] == "all"
+    assert c._request.call_args.args[1] == "/api/environments/5/build-cache-prune"
     c._request.return_value = {"settings": {"scanner": "both"}}
     assert await c.async_get_scanner_setting(5) == "both"
     assert (
@@ -1118,4 +1146,5 @@ async def test_environment_settings_reads(client_with_mock_request):
     assert c._request.call_args.kwargs["json"] == {"scanner": "none"}
     c._request.return_value = "oops"
     assert await c.async_get_image_prune_settings(5) == {}
+    assert await c.async_get_build_cache_prune_settings(5) == {}
     assert await c.async_get_scanner_setting(5) is None

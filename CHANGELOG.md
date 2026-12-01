@@ -4,6 +4,7 @@
 
 ### Added
 
+- Build cache pruning (Dockhand 1.0.60 or newer), alongside the other prune controls: a **Prune build cache** button on each environment (disabled by default, like the other prune buttons), **Build cache pruning** and **Build cache prune mode** settings for Dockhand's scheduled pruning, and `build_cache` (with `all_build_cache`) in the `dockhand.prune` action.
 - A **State since** sensor on each container: when it started, or when it stopped if it isn't running, so a dashboard can show how long it has been up ("3 hours ago"), and it stays right when Home Assistant restarts. Disabled by default: turn it on for every container with **State since** under **Container entities** in Configure. Dockhand's container list doesn't include these times, so they're read from each container's details, only when its state changes.
 - Vulnerabilities sensors on each container, the total and each severity like the environment's, with Dockhand 1.0.59 or later and vulnerability scanning on, so you can see which containers to update first. Disabled by default: turn them on for every container with **Vulnerabilities** under **Container entities** in Configure.
 

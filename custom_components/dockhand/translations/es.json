@@ -761,6 +761,9 @@
       },
       "image_pruning": {
         "name": "Limpieza de imágenes"
+      },
+      "build_cache_pruning": {
+        "name": "Limpieza de caché de compilación"
       }
     },
     "button": {
@@ -799,6 +802,9 @@
       },
       "prune_volumes": {
         "name": "Eliminar volúmenes sin usar"
+      },
+      "prune_build_cache": {
+        "name": "Limpiar caché de compilación"
       }
     },
     "number": {
@@ -836,6 +842,13 @@
         "state": {
           "dangling": "Solo imágenes huérfanas",
           "all": "Todas las imágenes sin usar"
+        }
+      },
+      "build_cache_prune_mode": {
+        "name": "Modo de limpieza de caché de compilación",
+        "state": {
+          "dangling": "Solo caché huérfana",
+          "all": "Toda la caché sin usar"
         }
       },
       "default_vulnerability_scanner": {
@@ -983,6 +996,10 @@
         "all_images": {
           "name": "Todas las imágenes sin usar",
           "description": "Eliminar también las imágenes etiquetadas que ningún contenedor usa, no solo las huérfanas (sin etiqueta)."
+        },
+        "all_build_cache": {
+          "name": "Toda la caché de compilación sin usar",
+          "description": "Eliminar también la caché de compilación que ya no se usa, no solo la huérfana. Los stacks que se compilan al desplegar reconstruirán cada servicio en el próximo despliegue."
         }
       }
     },
@@ -1007,7 +1024,8 @@
         "containers": "Contenedores detenidos",
         "images": "Imágenes",
         "volumes": "Volúmenes sin usar",
-        "networks": "Redes sin usar"
+        "networks": "Redes sin usar",
+        "build_cache": "Caché de compilación"
       }
     },
     "environment_entities": {
@@ -1020,6 +1038,7 @@
         "prune_containers": "Eliminar contenedores detenidos",
         "prune_networks": "Eliminar redes sin usar",
         "prune_volumes": "Eliminar volúmenes sin usar",
+        "prune_build_cache": "Limpiar caché de compilación",
         "pinned_digest_updates": "Actualizaciones de digest fijado",
         "held_updates": "Actualizaciones retenidas",
         "hawser_agent_version": "Versión del agente Hawser",

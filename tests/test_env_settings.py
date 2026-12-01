@@ -10,7 +10,10 @@ import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.dockhand.api import DockhandPermissionError
+from custom_components.dockhand.api import (
+    DockhandNotFoundError,
+    DockhandPermissionError,
+)
 from custom_components.dockhand.coordinator import (
     DockhandSlowCoordinator,
     _fetch_env_settings,
@@ -63,6 +66,7 @@ def _client() -> MagicMock:
         "async_update_environment",
         "async_set_update_check_settings",
         "async_set_image_prune_settings",
+        "async_set_build_cache_prune_settings",
         "async_set_scanner",
     ):
         setattr(client, name, AsyncMock())
@@ -74,6 +78,14 @@ def _client() -> MagicMock:
             "enabled": False,
             "cronExpression": "0 1 * * *",
             "pruneMode": "all",
+        }
+    )
+    client.async_get_build_cache_prune_settings = AsyncMock(
+        return_value={
+            "enabled": True,
+            "cronExpression": "0 3 * * 0",
+            "pruneMode": "dangling",
+            "until": "336h",
         }
     )
     return client
@@ -188,6 +200,51 @@ async def test_selects():
     assert mode.current_option is None
 
 
+async def test_build_cache_pruning_keeps_the_settings_it_does_not_change():
+    """Dockhand replaces every build cache setting on save: the ones not
+    being changed (its age and space limits among them) go back as read."""
+    fast, slow = _coordinators()
+    client = _client()
+    pruning = _entity(
+        DockhandEnvSettingSwitch,
+        ENV_SETTING_SWITCHES,
+        "build_cache_pruning",
+        fast,
+        slow,
+        client,
+    )
+    mode = _entity(
+        DockhandEnvSettingSelect,
+        ENV_SETTING_SELECTS,
+        "build_cache_prune_mode",
+        fast,
+        slow,
+        client,
+    )
+    assert pruning.unique_id == "entry_1_build_cache_prune_enabled"
+    assert mode.unique_id == "entry_1_build_cache_prune_mode"
+    # Not read (Dockhand before 1.0.60): unavailable.
+    assert not pruning.available
+    slow.data["environments"][ENV_ID]["settings"]["build_cache_prune"] = {
+        "enabled": False,
+        "pruneMode": "all",
+    }
+    assert pruning.is_on is False
+    assert mode.current_option == "all"
+
+    await mode.async_select_option("dangling")
+    client.async_set_build_cache_prune_settings.assert_awaited_once_with(
+        ENV_ID,
+        {
+            "enabled": True,
+            "cronExpression": "0 3 * * 0",
+            "pruneMode": "dangling",
+            "until": "336h",
+        },
+    )
+    slow.async_refresh_env_settings.assert_awaited_with(ENV_ID)
+
+
 async def test_default_scanner_on_the_dockhand_device():
     _, slow = _coordinators()
     client = _client()
@@ -227,6 +284,9 @@ async def test_fetch_keeps_what_it_had_and_skips_what_it_never_read():
     client.async_get_image_prune_settings = AsyncMock(
         side_effect=DockhandPermissionError("403")
     )
+    client.async_get_build_cache_prune_settings = AsyncMock(
+        side_effect=DockhandNotFoundError("404")
+    )
     client.async_get_scanner_setting = AsyncMock(side_effect=OSError("down"))
     assert await _fetch_env_settings(client, ENV_ID, {"scanner": "trivy"}) == {
         "scanner": "trivy"
@@ -238,6 +298,7 @@ async def test_fetch_keeps_what_it_had_and_skips_what_it_never_read():
 async def test_refreshing_settings_and_the_default(hass: HomeAssistant):
     client = MagicMock()
     client.async_get_image_prune_settings = AsyncMock(return_value={"enabled": True})
+    client.async_get_build_cache_prune_settings = AsyncMock(return_value={})
     client.async_get_scanner_setting = AsyncMock(return_value="none")
     coord = DockhandSlowCoordinator(hass, client, {}, MagicMock())
     listener = MagicMock()

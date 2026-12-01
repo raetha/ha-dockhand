@@ -761,6 +761,9 @@
       },
       "image_pruning": {
         "name": "Czyszczenie obrazów"
+      },
+      "build_cache_pruning": {
+        "name": "Czyszczenie cache budowania"
       }
     },
     "button": {
@@ -799,6 +802,9 @@
       },
       "prune_volumes": {
         "name": "Usuń nieużywane wolumeny"
+      },
+      "prune_build_cache": {
+        "name": "Wyczyść cache budowania"
       }
     },
     "number": {
@@ -836,6 +842,13 @@
         "state": {
           "dangling": "Tylko osierocone obrazy",
           "all": "Wszystkie nieużywane obrazy"
+        }
+      },
+      "build_cache_prune_mode": {
+        "name": "Tryb czyszczenia cache budowania",
+        "state": {
+          "dangling": "Tylko osierocony cache",
+          "all": "Cały nieużywany cache"
         }
       },
       "default_vulnerability_scanner": {
@@ -983,6 +996,10 @@
         "all_images": {
           "name": "Wszystkie nieużywane obrazy",
           "description": "Usuń także otagowane obrazy, których nie używa żaden kontener, a nie tylko wiszące (bez tagu)."
+        },
+        "all_build_cache": {
+          "name": "Cały nieużywany cache budowania",
+          "description": "Usuń także cache budowania, który nie jest już używany, a nie tylko osierocony. Stacki budowane przy wdrożeniu przebudują wtedy każdą usługę przy następnym wdrożeniu."
         }
       }
     },
@@ -1007,7 +1024,8 @@
         "containers": "Zatrzymane kontenery",
         "images": "Obrazy",
         "volumes": "Nieużywane wolumeny",
-        "networks": "Nieużywane sieci"
+        "networks": "Nieużywane sieci",
+        "build_cache": "Cache budowania"
       }
     },
     "environment_entities": {
@@ -1020,6 +1038,7 @@
         "prune_containers": "Usuń zatrzymane kontenery",
         "prune_networks": "Usuń nieużywane sieci",
         "prune_volumes": "Usuń nieużywane wolumeny",
+        "prune_build_cache": "Wyczyść cache budowania",
         "pinned_digest_updates": "Aktualizacje przypiętych digestów",
         "held_updates": "Wstrzymane aktualizacje",
         "hawser_agent_version": "Wersja agenta Hawser",
