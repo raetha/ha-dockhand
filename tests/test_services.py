@@ -27,10 +27,11 @@ def entry(hass: HomeAssistant) -> MockConfigEntry:
     entry.mock_state(hass, ConfigEntryState.LOADED)
     data = MagicMock()
     data.client.async_prune = AsyncMock(
-        side_effect=lambda env_id, resource, all_images: {
+        side_effect=lambda env_id, resource, all_images, all_build_cache: {
             "images": {"ImagesDeleted": ["a", "b"], "SpaceReclaimed": 300},
             "volumes": {"VolumesDeleted": ["v"], "SpaceReclaimed": 20},
             "networks": {"NetworksDeleted": None},
+            "build_cache": {"CachesDeleted": ["x", "y", "z"], "SpaceReclaimed": 4},
         }[resource]
     )
     data.client.async_recreate_container = AsyncMock(return_value={"success": True})
@@ -62,25 +63,31 @@ async def test_prune_reports_what_was_removed(
         "prune",
         {
             "device_id": device_id,
-            "resources": ["networks", "images", "volumes"],
+            "resources": ["networks", "build_cache", "images", "volumes"],
             "all_images": True,
+            "all_build_cache": True,
         },
         blocking=True,
         return_response=True,
     )
     assert response == {
-        "space_reclaimed": 320,
+        "space_reclaimed": 324,
         "images_deleted": 2,
         "volumes_deleted": 1,
         "networks_deleted": 0,
+        "build_cache_deleted": 3,
     }
     client = entry.runtime_data.client
     assert [c.args[1] for c in client.async_prune.await_args_list] == [
         "images",
         "volumes",
         "networks",
+        "build_cache",
     ]
-    assert client.async_prune.await_args.kwargs == {"all_images": True}
+    assert client.async_prune.await_args.kwargs == {
+        "all_images": True,
+        "all_build_cache": True,
+    }
     entry.runtime_data.fast_coordinator.async_refresh_environment.assert_awaited_with(1)
     entry.runtime_data.slow_coordinator.async_refresh.assert_awaited_once()
     # Finding the device's entry doesn't read the deprecated config_entries.
@@ -95,7 +102,7 @@ async def test_prune_rejects_an_unknown_resource(
         await hass.services.async_call(
             DOMAIN,
             "prune",
-            {"device_id": device_id, "resources": ["build_cache"]},
+            {"device_id": device_id, "resources": ["buildx"]},
             blocking=True,
         )
 
@@ -224,7 +231,7 @@ async def test_actions_need_a_loaded_entry(hass: HomeAssistant, entry: MockConfi
     assert err.value.translation_key == "entry_not_loaded"
 
 
-async def test_prune_buttons_follow_the_image_prune_mode():
+async def test_prune_buttons_follow_each_prune_mode():
     from unittest.mock import AsyncMock, MagicMock
 
     from custom_components.dockhand.button import DockhandEnvPruneButton
@@ -237,7 +244,14 @@ async def test_prune_buttons_follow_the_image_prune_mode():
     data.slow_coordinator.async_refresh = AsyncMock()
     slow = MagicMock()
     slow.data = {
-        "environments": {1: {"settings": {"image_prune": {"pruneMode": "all"}}}}
+        "environments": {
+            1: {
+                "settings": {
+                    "image_prune": {"pruneMode": "all"},
+                    "build_cache_prune": {"pruneMode": "dangling"},
+                }
+            }
+        }
     }
 
     def button(resource: str) -> DockhandEnvPruneButton:
@@ -250,12 +264,29 @@ async def test_prune_buttons_follow_the_image_prune_mode():
     assert images.translation_key == "prune_images"
     assert not images.entity_registry_enabled_default
     await images.async_press()
-    data.client.async_prune.assert_awaited_once_with(1, "images", all_images=True)
+    data.client.async_prune.assert_awaited_once_with(
+        1, "images", all_images=True, all_build_cache=False
+    )
     data.fast_coordinator.async_refresh_environment.assert_awaited_once_with(1)
     data.slow_coordinator.async_refresh.assert_awaited_once()
 
-    # Without a readable mode, dangling images only, as Dockhand defaults.
+    slow.data["environments"][1]["settings"]["build_cache_prune"]["pruneMode"] = "all"
+    data.client.async_prune.reset_mock()
+    build_cache = button("build_cache")
+    build_cache.coordinator.last_update_success = True
+    assert build_cache.available
+    await build_cache.async_press()
+    data.client.async_prune.assert_awaited_once_with(
+        1, "build_cache", all_images=True, all_build_cache=True
+    )
+
+    # Without a readable mode, dangling only, as Dockhand defaults. Without
+    # build cache settings (Dockhand before 1.0.60), it can't be pruned.
     slow.data = {"environments": {1: {}}}
     data.client.async_prune.reset_mock()
     await button("volumes").async_press()
-    data.client.async_prune.assert_awaited_once_with(1, "volumes", all_images=False)
+    data.client.async_prune.assert_awaited_once_with(
+        1, "volumes", all_images=False, all_build_cache=False
+    )
+    assert not build_cache.available
+    assert button("volumes").available

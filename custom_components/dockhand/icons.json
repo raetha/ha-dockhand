@@ -298,6 +298,9 @@
       },
       "image_pruning": {
         "default": "mdi:broom"
+      },
+      "build_cache_pruning": {
+        "default": "mdi:broom"
       }
     },
     "button": {
@@ -333,6 +336,9 @@
       },
       "prune_volumes": {
         "default": "mdi:database-remove"
+      },
+      "prune_build_cache": {
+        "default": "mdi:package-variant-remove"
       }
     },
     "number": {
@@ -354,6 +360,9 @@
         "default": "mdi:shield-search"
       },
       "image_prune_mode": {
+        "default": "mdi:broom"
+      },
+      "build_cache_prune_mode": {
         "default": "mdi:broom"
       },
       "default_vulnerability_scanner": {

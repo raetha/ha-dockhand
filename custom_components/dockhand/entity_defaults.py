@@ -40,6 +40,7 @@ OPTIONAL_ENTITIES: dict[str, tuple[str, ...]] = {
         "prune_containers",
         "prune_networks",
         "prune_volumes",
+        "prune_build_cache",
         "pinned_digest_updates",
         "held_updates",
         "hawser_agent_version",

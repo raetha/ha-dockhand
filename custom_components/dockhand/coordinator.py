@@ -983,6 +983,7 @@ async def _fetch_env_settings(
     aren't created."""
     named = {
         "image_prune": client.async_get_image_prune_settings(env_id),
+        "build_cache_prune": client.async_get_build_cache_prune_settings(env_id),
         "scanner": client.async_get_scanner_setting(env_id),
     }
     out: dict[str, Any] = {}

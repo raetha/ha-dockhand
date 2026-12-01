@@ -712,11 +712,30 @@ class DockhandEnvPruneButton(CoordinatorEntity[DockhandFastCoordinator], ButtonE
 
     @override
     async def async_press(self) -> None:
-        settings = _coordinator_env(self._slow.data, self._env_id).get("settings") or {}
-        mode = (settings.get("image_prune") or {}).get("pruneMode")
+        settings = self._settings()
         await async_prune_environment(
-            self._data, self._env_id, [self._resource], all_images=mode == "all"
+            self._data,
+            self._env_id,
+            [self._resource],
+            all_images=(settings.get("image_prune") or {}).get("pruneMode") == "all",
+            all_build_cache=(
+                (settings.get("build_cache_prune") or {}).get("pruneMode") == "all"
+            ),
         )
+
+    def _settings(self) -> dict[str, Any]:
+        return _coordinator_env(self._slow.data, self._env_id).get("settings") or {}
+
+    @property
+    @override
+    def available(self) -> bool:
+        """The build cache can only be pruned from Dockhand 1.0.60, which
+        is when its settings can be read."""
+        if self._resource == "build_cache" and not self._settings().get(
+            "build_cache_prune"
+        ):
+            return False
+        return super().available
 
 
 class _BaseSlowGitStackButton(CoordinatorEntity[DockhandSlowCoordinator], ButtonEntity):

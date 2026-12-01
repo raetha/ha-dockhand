@@ -761,6 +761,9 @@
       },
       "image_pruning": {
         "name": "Rensning av images"
+      },
+      "build_cache_pruning": {
+        "name": "Rensning av byggcache"
       }
     },
     "button": {
@@ -799,6 +802,9 @@
       },
       "prune_volumes": {
         "name": "Rensa oanvända volymer"
+      },
+      "prune_build_cache": {
+        "name": "Rensa byggcache"
       }
     },
     "number": {
@@ -836,6 +842,13 @@
         "state": {
           "dangling": "Endast föräldralösa images",
           "all": "Alla oanvända images"
+        }
+      },
+      "build_cache_prune_mode": {
+        "name": "Rensningsläge för byggcache",
+        "state": {
+          "dangling": "Endast föräldralös cache",
+          "all": "All oanvänd cache"
         }
       },
       "default_vulnerability_scanner": {
@@ -983,6 +996,10 @@
         "all_images": {
           "name": "Alla oanvända images",
           "description": "Ta även bort taggade images som ingen container använder, inte bara hängande (otaggade)."
+        },
+        "all_build_cache": {
+          "name": "All oanvänd byggcache",
+          "description": "Ta även bort byggcache som inte längre används, inte bara föräldralös cache. Stackar som byggs vid driftsättning bygger då om varje tjänst vid nästa driftsättning."
         }
       }
     },
@@ -1007,7 +1024,8 @@
         "containers": "Stoppade containrar",
         "images": "Images",
         "volumes": "Oanvända volymer",
-        "networks": "Oanvända nätverk"
+        "networks": "Oanvända nätverk",
+        "build_cache": "Byggcache"
       }
     },
     "environment_entities": {
@@ -1020,6 +1038,7 @@
         "prune_containers": "Rensa stoppade containrar",
         "prune_networks": "Rensa oanvända nätverk",
         "prune_volumes": "Rensa oanvända volymer",
+        "prune_build_cache": "Rensa byggcache",
         "pinned_digest_updates": "Uppdateringar för låsta digester",
         "held_updates": "Tillbakahållna uppdateringar",
         "hawser_agent_version": "Hawser-agentversion",

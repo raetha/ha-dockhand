@@ -761,6 +761,9 @@
       },
       "image_pruning": {
         "name": "Image pruning"
+      },
+      "build_cache_pruning": {
+        "name": "Build cache pruning"
       }
     },
     "button": {
@@ -799,6 +802,9 @@
       },
       "prune_volumes": {
         "name": "Prune unused volumes"
+      },
+      "prune_build_cache": {
+        "name": "Prune build cache"
       }
     },
     "number": {
@@ -836,6 +842,13 @@
         "state": {
           "dangling": "Dangling images only",
           "all": "All unused images"
+        }
+      },
+      "build_cache_prune_mode": {
+        "name": "Build cache prune mode",
+        "state": {
+          "dangling": "Dangling cache only",
+          "all": "All unused cache"
         }
       },
       "default_vulnerability_scanner": {
@@ -983,6 +996,10 @@
         "all_images": {
           "name": "All unused images",
           "description": "Also delete tagged images that no container uses, not only dangling (untagged) ones."
+        },
+        "all_build_cache": {
+          "name": "All unused build cache",
+          "description": "Also delete build cache that's no longer used, not only dangling cache. Stacks built on deploy then rebuild every service on their next deploy."
         }
       }
     },
@@ -1007,7 +1024,8 @@
         "containers": "Stopped containers",
         "images": "Images",
         "volumes": "Unused volumes",
-        "networks": "Unused networks"
+        "networks": "Unused networks",
+        "build_cache": "Build cache"
       }
     },
     "environment_entities": {
@@ -1020,6 +1038,7 @@
         "prune_containers": "Prune stopped containers",
         "prune_networks": "Prune unused networks",
         "prune_volumes": "Prune unused volumes",
+        "prune_build_cache": "Prune build cache",
         "pinned_digest_updates": "Pinned digest updates",
         "held_updates": "Held updates",
         "hawser_agent_version": "Hawser agent version",

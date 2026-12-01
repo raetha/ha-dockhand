@@ -761,6 +761,9 @@
       },
       "image_pruning": {
         "name": "Pulizia immagini"
+      },
+      "build_cache_pruning": {
+        "name": "Pulizia della build cache"
       }
     },
     "button": {
@@ -799,6 +802,9 @@
       },
       "prune_volumes": {
         "name": "Elimina volumi inutilizzati"
+      },
+      "prune_build_cache": {
+        "name": "Prune della build cache"
       }
     },
     "number": {
@@ -836,6 +842,13 @@
         "state": {
           "dangling": "Solo immagini orfane",
           "all": "Tutte le immagini inutilizzate"
+        }
+      },
+      "build_cache_prune_mode": {
+        "name": "Modalità pulizia della build cache",
+        "state": {
+          "dangling": "Solo cache orfana",
+          "all": "Tutta la cache inutilizzata"
         }
       },
       "default_vulnerability_scanner": {
@@ -983,6 +996,10 @@
         "all_images": {
           "name": "Tutte le immagini inutilizzate",
           "description": "Elimina anche le immagini con tag che nessun container usa, non solo quelle orfane (senza tag)."
+        },
+        "all_build_cache": {
+          "name": "Tutta la build cache inutilizzata",
+          "description": "Elimina anche la build cache non più usata, non solo quella orfana. Gli stack costruiti al deploy ricostruiranno ogni servizio al deploy successivo."
         }
       }
     },
@@ -1007,7 +1024,8 @@
         "containers": "Container arrestati",
         "images": "Immagini",
         "volumes": "Volumi inutilizzati",
-        "networks": "Reti inutilizzate"
+        "networks": "Reti inutilizzate",
+        "build_cache": "Build cache"
       }
     },
     "environment_entities": {
@@ -1020,6 +1038,7 @@
         "prune_containers": "Elimina container arrestati",
         "prune_networks": "Elimina reti inutilizzate",
         "prune_volumes": "Elimina volumi inutilizzati",
+        "prune_build_cache": "Prune della build cache",
         "pinned_digest_updates": "Aggiornamenti di digest fissato",
         "held_updates": "Aggiornamenti trattenuti",
         "hawser_agent_version": "Versione agente Hawser",

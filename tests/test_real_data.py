@@ -42,12 +42,14 @@ FIXTURE = Path(__file__).parent / "fixtures" / "dockhand_environment.json"
 # fixture (coordinator data, set up without fetching) doesn't hold.
 EXPECTED_UNKNOWN = {"hawser_last_seen", "docker_event", "state_since"}
 # Unavailable here for a reason: events are streamed, not polled; nothing
-# has an update to install; and Dockhand reports no resource use for a
-# stack with nothing running (staging and backup), so only its Running
-# containers has a value (0).
+# has an update to install; the fixture's Dockhand (1.0.57) predates build
+# cache pruning; and Dockhand reports no resource use for a stack with
+# nothing running (staging and backup), so only its Running containers has
+# a value (0).
 EXPECTED_UNAVAILABLE = {
     "select.dockhand_dockhand_example_internal_3000_event_poll_interval",
     "button.atlas_update_all_containers",
+    "button.atlas_prune_build_cache",
     *(
         f"sensor.atlas_stacks_{stack}_{stat}"
         for stack in ("staging", "backup")

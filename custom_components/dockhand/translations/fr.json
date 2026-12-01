@@ -761,6 +761,9 @@
       },
       "image_pruning": {
         "name": "Élagage des images"
+      },
+      "build_cache_pruning": {
+        "name": "Nettoyage du cache de build"
       }
     },
     "button": {
@@ -799,6 +802,9 @@
       },
       "prune_volumes": {
         "name": "Supprimer les volumes inutilisés"
+      },
+      "prune_build_cache": {
+        "name": "Nettoyer le cache de build"
       }
     },
     "number": {
@@ -836,6 +842,13 @@
         "state": {
           "dangling": "Images orphelines uniquement",
           "all": "Toutes les images inutilisées"
+        }
+      },
+      "build_cache_prune_mode": {
+        "name": "Mode de nettoyage du cache de build",
+        "state": {
+          "dangling": "Cache orphelin uniquement",
+          "all": "Tout le cache inutilisé"
         }
       },
       "default_vulnerability_scanner": {
@@ -983,6 +996,10 @@
         "all_images": {
           "name": "Toutes les images inutilisées",
           "description": "Supprimer aussi les images étiquetées qu'aucun conteneur n'utilise, pas seulement les images orphelines (sans étiquette)."
+        },
+        "all_build_cache": {
+          "name": "Tout le cache de build inutilisé",
+          "description": "Supprimer aussi le cache de build qui n'est plus utilisé, pas seulement le cache orphelin. Les stacks construites au déploiement reconstruiront alors chaque service au prochain déploiement."
         }
       }
     },
@@ -1007,7 +1024,8 @@
         "containers": "Conteneurs arrêtés",
         "images": "Images",
         "volumes": "Volumes inutilisés",
-        "networks": "Réseaux inutilisés"
+        "networks": "Réseaux inutilisés",
+        "build_cache": "Cache de build"
       }
     },
     "environment_entities": {
@@ -1020,6 +1038,7 @@
         "prune_containers": "Supprimer les conteneurs arrêtés",
         "prune_networks": "Supprimer les réseaux inutilisés",
         "prune_volumes": "Supprimer les volumes inutilisés",
+        "prune_build_cache": "Nettoyer le cache de build",
         "pinned_digest_updates": "Mises à jour de digest épinglé",
         "held_updates": "Mises à jour retenues",
         "hawser_agent_version": "Version de l'agent Hawser",
