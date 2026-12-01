@@ -1441,3 +1441,20 @@ def test_create_issue_without_entry_links_before_2026_11(monkeypatch):
     )
     create_issue(MagicMock(), "entry_a", "x", is_fixable=False)
     assert calls == [("dockhand", "x")]
+
+
+def test_device_fields_reads_both_kinds_of_device_info():
+    """Before Home Assistant 2026.11 a DeviceInfo is a dict; from then on a
+    dataclass whose mapping use (`**info`) 2026.12 deprecates, read through
+    as_dict() instead."""
+    from custom_components.dockhand.helpers import device_fields
+
+    class DataclassDeviceInfo:
+        def as_dict(self):
+            return {"name": "web", "model": "Container"}
+
+        def keys(self):  # pragma: no cover - must not be called
+            raise AssertionError("unpacked as a mapping")
+
+    assert device_fields(DataclassDeviceInfo()) == {"name": "web", "model": "Container"}
+    assert device_fields({"name": "web"}) == {"name": "web"}

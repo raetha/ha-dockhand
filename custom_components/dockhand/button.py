@@ -5,7 +5,7 @@ from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddEntitiesCallback, PlatformData
 from homeassistant.helpers.typing import UNDEFINED, UndefinedType
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -836,9 +836,11 @@ class DockhandGitStackDeployButton(_BaseSlowGitStackButton):
     def name(self) -> str | UndefinedType | None:
         # Translated: this entity's own name while the stack is down, the
         # git_stack_sync entry's otherwise.
-        if not self.platform_data:
+        # None until the entity is added, despite the attribute's type.
+        platform_data: PlatformData | None = self.platform_data
+        if platform_data is None:
             return UNDEFINED
-        translations = self.platform_data.platform_translations
+        translations = platform_data.platform_translations
         if not self._is_down() and (
             name := translations.get(
                 f"component.{DOMAIN}.entity.button.git_stack_sync.name"

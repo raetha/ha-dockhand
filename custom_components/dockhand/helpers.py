@@ -10,7 +10,7 @@ import inspect
 import math
 from collections.abc import Awaitable, Callable, Iterable
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlparse
 from weakref import WeakKeyDictionary
 
@@ -661,7 +661,7 @@ def _instance_device(entry_id: str, base_url: str, title: str = "") -> DeviceInf
         name = title
     else:
         name = f"Dockhand ({host})" if host else "Dockhand"
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_instance(entry_id))},
         name=name,
         manufacturer="Dockhand",
@@ -670,22 +670,40 @@ def _instance_device(entry_id: str, base_url: str, title: str = "") -> DeviceInf
     )
     if base_url:
         info["configuration_url"] = base_url
-    return info
+    return _device_info(info)
 
 
-def _under_instance(hass: Any, entry_id: str, info: DeviceInfo) -> DeviceInfo:
-    """`info` parented to the instance device. Only registration sets this:
-    an entity's device_info, which omits it, leaves it unchanged."""
+def _device_info(fields: dict[str, Any]) -> DeviceInfo:
+    """A DeviceInfo built in one go from `fields`, rather than filled in
+    afterwards, which Home Assistant 2026.12 deprecates. Typed loosely: it's
+    a TypedDict before 2026.11 and a dataclass from then on."""
+    factory: Any = DeviceInfo
+    return cast(DeviceInfo, factory(**fields))
+
+
+def device_fields(info: DeviceInfo) -> dict[str, Any]:
+    """A device info's set fields, to register it with. Home Assistant
+    2026.11 made DeviceInfo a dataclass with as_dict(), and 2026.12
+    deprecates using it as a mapping (`**info` included); before 2026.11 it
+    was a TypedDict, so a dict already."""
+    as_dict = getattr(info, "as_dict", None)
+    return dict(as_dict()) if callable(as_dict) else dict(info)
+
+
+def _under_instance(hass: Any, entry_id: str, info: DeviceInfo) -> dict[str, Any]:
+    """`info`'s fields, parented to the instance device. Only registration
+    sets this: an entity's device_info, which omits it, leaves it unchanged."""
+    fields = device_fields(info)
     parent_id = _device_entry_id(hass, entry_id, _device_id_instance(entry_id))
     if parent_id is not None:
-        info["via_device_id"] = parent_id
-    return info
+        fields["via_device_id"] = parent_id
+    return fields
 
 
 def _env_device(
     entry_id: str, env_id: int, env_name: str, base_url: str, stats: dict | None = None
 ) -> DeviceInfo:
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_env(entry_id, env_id))},
         name=env_name,
         manufacturer="Dockhand",
@@ -697,13 +715,13 @@ def _env_device(
         conn = stats.get("connectionType")
         if isinstance(conn, str) and conn:
             info["hw_version"] = conn
-    return info
+    return _device_info(info)
 
 
 def _containers_group_device(
     hass: Any, entry_id: str, env_id: int, env_name: str, base_url: str
 ) -> DeviceInfo:
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_containers_group(entry_id, env_id))},
         name=f"{env_name} – Containers",
         manufacturer="Dockhand",
@@ -714,13 +732,13 @@ def _containers_group_device(
     parent_id = _device_entry_id(hass, entry_id, _device_id_env(entry_id, env_id))
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 def _stacks_group_device(
     hass: Any, entry_id: str, env_id: int, env_name: str, base_url: str
 ) -> DeviceInfo:
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_stacks_group(entry_id, env_id))},
         name=f"{env_name} – Stacks",
         manufacturer="Dockhand",
@@ -731,13 +749,13 @@ def _stacks_group_device(
     parent_id = _device_entry_id(hass, entry_id, _device_id_env(entry_id, env_id))
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 def _network_group_device(
     hass: Any, entry_id: str, env_id: int, env_name: str, base_url: str
 ) -> DeviceInfo:
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_networks_group(entry_id, env_id))},
         name=f"{env_name} – Networks",
         manufacturer="Dockhand",
@@ -748,13 +766,13 @@ def _network_group_device(
     parent_id = _device_entry_id(hass, entry_id, _device_id_env(entry_id, env_id))
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 def _volume_group_device(
     hass: Any, entry_id: str, env_id: int, env_name: str, base_url: str
 ) -> DeviceInfo:
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_volumes_group(entry_id, env_id))},
         name=f"{env_name} – Volumes",
         manufacturer="Dockhand",
@@ -765,7 +783,7 @@ def _volume_group_device(
     parent_id = _device_entry_id(hass, entry_id, _device_id_env(entry_id, env_id))
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 def _volume_model(driver: Any) -> str:
@@ -791,7 +809,7 @@ def _volume_device(
 
     Name-based like containers: Docker volume names are unique per host and
     a volume keeps its name for life."""
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_volume(entry_id, env_id, volume_name))},
         name=f"{env_name} – Volumes – {volume_name}",
         manufacturer="Dockhand",
@@ -804,7 +822,7 @@ def _volume_device(
     )
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 def _container_device(
@@ -833,7 +851,7 @@ def _container_device(
         parent_identifier = _device_id_stack(entry_id, env_id, stack_name)
     else:
         parent_identifier = _device_id_containers_group(entry_id, env_id)
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_container(entry_id, env_id, container_name))},
         name=f"{env_name} – Containers – {container_name}",
         manufacturer="Dockhand",
@@ -844,7 +862,7 @@ def _container_device(
     parent_id = _device_entry_id(hass, entry_id, parent_identifier)
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 _STACK_MODEL_BY_SOURCE_TYPE = {
@@ -884,7 +902,7 @@ def _stack_device(
     stacks that predate installing Dockhand were never explicitly
     recorded in its database.
     """
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_stack(entry_id, env_id, stack_name))},
         name=f"{env_name} – Stacks – {stack_name}",
         manufacturer="Dockhand",
@@ -899,13 +917,13 @@ def _stack_device(
     )
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 def _image_group_device(
     hass: Any, entry_id: str, env_id: int, env_name: str, base_url: str
 ) -> DeviceInfo:
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_images_group(entry_id, env_id))},
         name=f"{env_name} – Images",
         manufacturer="Dockhand",
@@ -916,7 +934,7 @@ def _image_group_device(
     parent_id = _device_entry_id(hass, entry_id, _device_id_env(entry_id, env_id))
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 def _sched_key(sched: dict) -> str:
@@ -934,7 +952,7 @@ def _schedule_group_device(
     group-of-entities, since individual schedule devices (via `_sched_device`)
     need to exist as their own devices regardless of this grouping.
     """
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_schedules_group(entry_id, env_id))},
         name=f"{env_name} – Schedules",
         manufacturer="Dockhand",
@@ -945,7 +963,7 @@ def _schedule_group_device(
     parent_id = _device_entry_id(hass, entry_id, _device_id_env(entry_id, env_id))
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 # Schedule types Dockhand can't run on demand.
@@ -1024,7 +1042,7 @@ def _sched_device(
     else:
         parent_identifier = _device_id_schedules_hub(entry_id)
         prefix = "Dockhand"
-    info = DeviceInfo(
+    info: dict[str, Any] = dict(
         identifiers={(DOMAIN, _device_id_schedule(entry_id, sched_id, sched_type))},
         name=f"{prefix} – Schedules – {sched_name}",
         manufacturer="Dockhand",
@@ -1035,7 +1053,7 @@ def _sched_device(
     parent_id = _device_entry_id(hass, entry_id, parent_identifier)
     if parent_id is not None:
         info["via_device_id"] = parent_id
-    return info
+    return _device_info(info)
 
 
 # --------------------------------------------------------------------------- #
@@ -1587,14 +1605,16 @@ def _ensure_hub_devices(
         sched_name = sched.get("name", f"Schedule {_sched_key(sched)}")
         registry.async_get_or_create(
             config_entry_id=entry_id,
-            **_sched_device(
-                hass,
-                entry_id,
-                sched["id"],
-                sched["type"],
-                sched_name,
-                base_url,
-                environment_id=None,
+            **device_fields(
+                _sched_device(
+                    hass,
+                    entry_id,
+                    sched["id"],
+                    sched["type"],
+                    sched_name,
+                    base_url,
+                    environment_id=None,
+                )
             ),
         )
 
@@ -1678,7 +1698,9 @@ def _ensure_env_devices(
         if has_freestanding:
             registry.async_get_or_create(
                 config_entry_id=entry_id,
-                **_containers_group_device(hass, entry_id, env_id, env_name, base_url),
+                **device_fields(
+                    _containers_group_device(hass, entry_id, env_id, env_name, base_url)
+                ),
             )
 
     # ── Stacks group + individual stack devices ──────────────────────────────
@@ -1687,21 +1709,25 @@ def _ensure_env_devices(
     if stacks:
         registry.async_get_or_create(
             config_entry_id=entry_id,
-            **_stacks_group_device(hass, entry_id, env_id, env_name, base_url),
+            **device_fields(
+                _stacks_group_device(hass, entry_id, env_id, env_name, base_url)
+            ),
         )
         for stack in stacks:
             stack_name = stack.get("name", "")
             if stack_name:
                 registry.async_get_or_create(
                     config_entry_id=entry_id,
-                    **_stack_device(
-                        hass,
-                        entry_id,
-                        stack_name,
-                        env_id,
-                        env_name,
-                        base_url,
-                        source_type=stack.get("sourceType"),
+                    **device_fields(
+                        _stack_device(
+                            hass,
+                            entry_id,
+                            stack_name,
+                            env_id,
+                            env_name,
+                            base_url,
+                            source_type=stack.get("sourceType"),
+                        )
                     ),
                 )
 
@@ -1709,31 +1735,39 @@ def _ensure_env_devices(
     if enable_networks and networks:
         registry.async_get_or_create(
             config_entry_id=entry_id,
-            **_network_group_device(hass, entry_id, env_id, env_name, base_url),
+            **device_fields(
+                _network_group_device(hass, entry_id, env_id, env_name, base_url)
+            ),
         )
     if enable_images and images:
         registry.async_get_or_create(
             config_entry_id=entry_id,
-            **_image_group_device(hass, entry_id, env_id, env_name, base_url),
+            **device_fields(
+                _image_group_device(hass, entry_id, env_id, env_name, base_url)
+            ),
         )
     if enable_volumes and volumes:
         registry.async_get_or_create(
             config_entry_id=entry_id,
-            **_volume_group_device(hass, entry_id, env_id, env_name, base_url),
+            **device_fields(
+                _volume_group_device(hass, entry_id, env_id, env_name, base_url)
+            ),
         )
         for volume in volumes:
             volume_name = volume.get("name")
             if volume_name:
                 registry.async_get_or_create(
                     config_entry_id=entry_id,
-                    **_volume_device(
-                        hass,
-                        entry_id,
-                        volume_name,
-                        env_id,
-                        env_name,
-                        base_url,
-                        volume.get("driver"),
+                    **device_fields(
+                        _volume_device(
+                            hass,
+                            entry_id,
+                            volume_name,
+                            env_id,
+                            env_name,
+                            base_url,
+                            volume.get("driver"),
+                        )
                     ),
                 )
 
@@ -1743,7 +1777,9 @@ def _ensure_env_devices(
     if enable_schedules and schedules:
         registry.async_get_or_create(
             config_entry_id=entry_id,
-            **_schedule_group_device(hass, entry_id, env_id, env_name, base_url),
+            **device_fields(
+                _schedule_group_device(hass, entry_id, env_id, env_name, base_url)
+            ),
         )
         for sched in schedules:
             if sched.get("id") is None:
@@ -1751,15 +1787,17 @@ def _ensure_env_devices(
             sched_name = sched.get("name", f"Schedule {_sched_key(sched)}")
             registry.async_get_or_create(
                 config_entry_id=entry_id,
-                **_sched_device(
-                    hass,
-                    entry_id,
-                    sched["id"],
-                    sched["type"],
-                    sched_name,
-                    base_url,
-                    environment_id=env_id,
-                    environment_name=env_name,
+                **device_fields(
+                    _sched_device(
+                        hass,
+                        entry_id,
+                        sched["id"],
+                        sched["type"],
+                        sched_name,
+                        base_url,
+                        environment_id=env_id,
+                        environment_name=env_name,
+                    )
                 ),
             )
 
