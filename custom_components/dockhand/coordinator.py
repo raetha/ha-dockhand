@@ -47,6 +47,10 @@ from .helpers import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# Seconds a container has to have been there before it gets a device and
+# entities (DockhandFastCoordinator._settled_containers).
+NEW_CONTAINER_SETTLE = 60.0
+
 # Seconds to wait before each successive 401 retry in DockhandFastCoordinator.
 # Without retries, one transient 401 (e.g. during a brief Dockhand restart or
 # a momentary connectivity hiccup) fires ConfigEntryAuthFailed immediately —
@@ -380,6 +384,9 @@ class DockhandFastCoordinator(_TimedCoordinator[dict[str, Any]]):
         # read for (helpers.container_state_key) and when it entered that
         # state, so Docker's inspect data is only read again on a change.
         self._state_since: dict[int, dict[str, tuple[tuple[Any, ...], Any]]] = {}
+        # Per environment: container names already settled (None) or first
+        # seen at a loop time, for _settled_containers.
+        self._first_seen: dict[int, dict[str, float | None]] = {}
         super().__init__(
             hass,
             _LOGGER,
@@ -700,6 +707,8 @@ class DockhandFastCoordinator(_TimedCoordinator[dict[str, Any]]):
                 "containers",
             )
         )
+        if "containers" not in failures:
+            containers = self._settled_containers(env_id, containers)
         stacks = _safe_list(
             _unwrap(
                 results["stacks"],
@@ -747,6 +756,41 @@ class DockhandFastCoordinator(_TimedCoordinator[dict[str, Any]]):
             "fetch_failures": failures,
             "unconfirmed": unconfirmed,
         }
+
+    def _settled_containers(self, env_id: int, containers: list) -> list:
+        """The containers that have been there a while. One first seen less
+        than NEW_CONTAINER_SETTLE seconds ago is left out until it has been,
+        so a throwaway container (`docker run --rm`, `compose run`, a backup
+        job, Dockhand's `<name>-old` copy during an update) doesn't get a
+        device and entities that its removal then takes away, leaving their
+        statistics orphaned. Everything in an environment's first read is
+        settled, so a restart delays nothing; a settled name stays settled
+        when it comes back (an update or redeploy recreates it under the
+        same name); a name that goes before it settles is forgotten."""
+        now = self.hass.loop.time()
+        seen = self._first_seen.get(env_id)
+        present: set[str] = {
+            name
+            for c in containers
+            if isinstance(c, dict) and isinstance(name := c.get("name"), str)
+        }
+        if seen is None:
+            self._first_seen[env_id] = dict.fromkeys(present)
+            return containers
+        for name in list(seen):
+            if seen[name] is not None and name not in present:
+                del seen[name]
+        for name in present:
+            first = seen.setdefault(name, now)
+            if first is not None and now - first >= NEW_CONTAINER_SETTLE:
+                seen[name] = None
+        return [
+            c
+            for c in containers
+            if not isinstance(c, dict)
+            or not isinstance(name := c.get("name"), str)
+            or seen.get(name) is None
+        ]
 
     async def _async_state_since(
         self, env_id: int, containers: list[dict]

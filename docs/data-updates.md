@@ -6,7 +6,7 @@ Dockhand uses four polling coordinators, each on a fixed schedule, and a live fe
 
 **Fast coordinator** (every minute) fetches:
 - Environment dashboard stats for all environments in a single API call (CPU, memory, container/stack/image/volume/network counts, whether update-check is enabled)
-- Full container list with state, image, and label details
+- Full container list with state, image, and label details. A container created since Home Assistant started shows up once it has been running for a minute (within two minutes, with polls a minute apart), so a short-lived one, such as a `docker run --rm` job or the copy Dockhand keeps of a container while updating it, never gets a device and entities that vanish again. Containers recreated under the same name, as updates and redeploys do, show at once.
 - Full stack list with status and container counts
 - Container resource stats for all running containers per environment in a single bulk API call (`GET /api/containers/stats?env=N`) — one call per environment regardless of container count. Stopped, exited, or created containers are absent from this response; their stats sensors show unavailable until running again
 - A cheap, no-registry-query check of Dockhand's own cached pending-update flags, for every environment — this is what powers the `update-pending` status on update entities
