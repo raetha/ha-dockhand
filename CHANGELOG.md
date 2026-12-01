@@ -10,6 +10,7 @@
 
 ### Changed
 
+- Ready for Home Assistant 2026.12, which deprecates the way device details were put together here: no deprecation warnings about Dockhand's devices in its log.
 - The Dockhand device takes the integration entry's name once you rename the entry (for example `dockhand1`), rather than always its address; Dockhand Cards use that name for global schedules and the dashboard's choice of instance.
 - The entity lists under Environment, Container and Stack entities in Configure are in alphabetical order, in your language.
 - No more repair while Dockhand polls for Docker events: from Dockhand 1.0.59 polling only delays them, by the poll interval (a minute by default). An ignored one is cleared too. The Data Updates docs explain the trade-off.
@@ -25,6 +26,7 @@
 
 ### Internal
 
+- Type checking follows Home Assistant core's newer `truthy-bool` setting.
 - The quality scale check reads Home Assistant's rule list through GitHub's API with the workflow's token in CI, and retries a rate-limited or failed download twice before failing.
 - Development tools updated: Ruff 0.17.6 and Home Assistant's hassfest check.
 - The manifest declares the integration's quality scale tier (Platinum, by our own assessment of `quality_scale.yaml`), shown as a badge in the README; the quality scale check fails if the declared tier stops matching the rules.
