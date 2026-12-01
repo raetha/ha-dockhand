@@ -22,6 +22,7 @@ Usage:
 """
 
 import json
+import os
 import re
 import sys
 import time
@@ -33,6 +34,14 @@ from pathlib import Path
 RULES_URL = (
     "https://raw.githubusercontent.com/home-assistant/core/dev/"
     "script/hassfest/quality_scale.py"
+)
+# The same file through GitHub's API, used in CI with the workflow's token:
+# raw.githubusercontent.com rate-limits unauthenticated requests per address,
+# and CI runners share theirs, so it answers 429 for minutes at a time there;
+# a token has a limit of its own.
+RULES_API_URL = (
+    "https://api.github.com/repos/home-assistant/core/contents/"
+    "script/hassfest/quality_scale.py?ref=dev"
 )
 REPO_ROOT = Path(__file__).resolve().parent.parent
 QUALITY_SCALE_YAML = REPO_ROOT / "custom_components/dockhand/quality_scale.yaml"
@@ -89,21 +98,48 @@ def earned_tier(expected: dict[str, str], ours: dict[str, tuple[str, bool]]) -> 
     return earned
 
 
+def rules_request(token: str | None = None) -> urllib.request.Request:
+    """Where to read core's rule list: through the API with a token, else
+    the raw file."""
+    if token is None and os.environ.get("GITHUB_ACTIONS") == "true":
+        # Only the workflow's own token: elsewhere GITHUB_TOKEN may be one
+        # that can't read other repositories, which would fail the check.
+        token = os.environ.get("GITHUB_TOKEN") or None
+    if not token:
+        return urllib.request.Request(RULES_URL)
+    return urllib.request.Request(
+        RULES_API_URL,
+        headers={
+            "Accept": "application/vnd.github.raw",
+            "Authorization": f"Bearer {token}",
+            "X-GitHub-Api-Version": "2022-11-28",
+        },
+    )
+
+
 def _retryable(err: Exception) -> bool:
     """A rate limit, a server error or a network failure: worth another try.
-    Anything else (404 from a moved file, 403) won't fix itself."""
+    Anything else (404 from a moved file, a 403 that isn't a rate limit)
+    won't fix itself."""
     if isinstance(err, urllib.error.HTTPError):
+        if err.code == 403:
+            return bool(err.headers) and (
+                err.headers.get("x-ratelimit-remaining") == "0"
+            )
         return err.code == 429 or err.code >= 500
     return isinstance(err, urllib.error.URLError | TimeoutError | ConnectionError)
 
 
 def fetch_rules(
-    url: str = RULES_URL, sleep: Callable[[float], None] = time.sleep
+    request: urllib.request.Request | None = None,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> str:
     """Core's quality_scale.py, retried a fixed number of times."""
+    if request is None:
+        request = rules_request()
     for attempt, delay in enumerate((*RETRY_DELAYS, None), start=1):
         try:
-            with urllib.request.urlopen(url, timeout=30) as resp:
+            with urllib.request.urlopen(request, timeout=30) as resp:
                 body: bytes = resp.read()
                 return body.decode()
         except Exception as err:

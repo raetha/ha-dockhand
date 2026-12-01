@@ -136,6 +136,8 @@ jobs:
           python-version: "3.14"
 
       - name: Compare quality_scale.yaml with Home Assistant's rule list
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/check_quality_scale.py
 
   release:
