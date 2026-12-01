@@ -16,7 +16,7 @@ Home Assistant only validates that file for core integrations, and the rules cha
 
 `manifest.json` declares the tier as `quality_scale` (a standard manifest key, checked by hassfest), and the README's Quality Scale badge reads it from `main`, so it shows the released tier. The tier is our own assessment: Home Assistant doesn't review custom integrations. A rule going back to `todo` fails the check until the manifest's tier is lowered to match, which lowers the badge with the next release.
 
-`check_quality_scale.py` fetches the rule list from Home Assistant core's `dev` branch (`script/hassfest/quality_scale.py`, the same list hassfest uses), so a new rule can fail CI on a commit that didn't touch anything. That's intended: it's the signal to review the new rule. A rate limit, a server error or a network failure while fetching it is retried twice, after 15 and 60 seconds, so a passing hiccup doesn't fail CI; anything else (the file moved, a longer outage) fails at once or after those retries.
+`check_quality_scale.py` fetches the rule list from Home Assistant core's `dev` branch (`script/hassfest/quality_scale.py`, the same list hassfest uses), so a new rule can fail CI on a commit that didn't touch anything. That's intended: it's the signal to review the new rule. In CI it's read through GitHub's API with the workflow's own token, since the raw file server rate-limits the shared runners' addresses; elsewhere it's read from the raw file. A rate limit, a server error or a network failure is retried twice, after 15 and 60 seconds; anything else (the file moved, a longer outage) fails at once or after those retries.
 
 ## Release review
 
