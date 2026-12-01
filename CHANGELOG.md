@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- Short-lived containers (a `docker run --rm` job, a `compose run` task, the copy Dockhand keeps of a container while updating it) no longer get a device and entities that disappear moments later, each time leaving orphaned long-term statistics. A newly created container now shows up once it has been there for a minute; containers recreated under the same name, as updates and redeploys do, still show at once.
 - The **Untagged** image sensor stays when an environment has no untagged images, showing 0, instead of disappearing after each image prune and coming back with the next update. Each disappearance left its long-term statistics orphaned (Spook reports these as "Orphaned long-term statistics found").
 - Setup no longer accepts an address that answers with something other than Dockhand, such as Home Assistant's own page for a Dockhand app (`/app/...`), which used to leave an instance that looked set up but never showed any data. It now says the address isn't Dockhand's API, and the debug log shows what answered and why setup refused it.
 - When Dockhand answers with something that isn't its API (a login page, a proxy error), the entities show as unavailable and the error says what answered, instead of everything quietly showing nothing.

@@ -35,6 +35,8 @@ Cleanup is central, in `__init__.py`: `_build_live_sets()` computes what exists 
 
 Recreating an entity cleanup removed is each platform's job: every platform checks `helpers.already_registered()` against `entry.runtime_data.known_entity_ids`, a set made fresh on every setup (§9).
 
+**New containers settle first.** The fast coordinator leaves a container out of its data until it has been there `NEW_CONTAINER_SETTLE` (60) seconds (`_settled_containers`), so a throwaway container (`docker run --rm`, `compose run`, a backup job, Dockhand's `<name>-old` copy during an update) never gets a device and entities that its removal would take away, orphaning their statistics. Everything in an environment's first read after setup is settled, so a restart delays nothing; a settled name stays settled when it comes back, so an update or redeploy that recreates it under the same name shows it at once. Totals from Dockhand's dashboard stats still count it meanwhile.
+
 What cleanup can't confirm is gone (an offline environment, a failed fetch) it keeps. For those, `async_remove_config_entry_device` lets the user delete a device from its page, refusing anything `_build_live_sets` still reports.
 
 **Two passes:**
