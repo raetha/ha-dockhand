@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-01
+
 ### Added
 
 - Build cache pruning (Dockhand 1.0.60 or newer), alongside the other prune controls: a **Prune build cache** button on each environment (disabled by default, like the other prune buttons), **Build cache pruning** and **Build cache prune mode** settings for Dockhand's scheduled pruning, and `build_cache` (with `all_build_cache`) in the `dockhand.prune` action.
@@ -1563,7 +1565,8 @@ No-auth installations are unaffected.
 
 Initial stable release.
 
-[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.1.0...HEAD
+[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.2.0...HEAD
+[2.2.0]: https://github.com/raetha/ha-dockhand/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/raetha/ha-dockhand/compare/2.0.1...2.1.0
 [2.0.1]: https://github.com/raetha/ha-dockhand/compare/2.0.0...2.0.1
 [2.0.0]: https://github.com/raetha/ha-dockhand/compare/v1.11.3...2.0.0
