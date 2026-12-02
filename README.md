@@ -1,7 +1,7 @@
 [![Marketplace](https://img.shields.io/badge/Marketplace-Default-41BDF5.svg?style=for-the-badge)](https://github.com/hacs/default) [![Release](https://img.shields.io/github/v/release/raetha/ha-dockhand?style=for-the-badge)](https://github.com/raetha/ha-dockhand/releases) [![Validation](https://img.shields.io/github/actions/workflow/status/raetha/ha-dockhand/build.yml?branch=main&label=build&style=for-the-badge)](https://github.com/raetha/ha-dockhand/actions/workflows/build.yml) [![Quality Scale](https://img.shields.io/badge/dynamic/json?style=for-the-badge&color=41BDF5&logo=home-assistant&label=quality%20scale&url=https://raw.githubusercontent.com/raetha/ha-dockhand/main/custom_components/dockhand/manifest.json&query=$.quality_scale)](https://github.com/raetha/ha-dockhand/blob/main/custom_components/dockhand/quality_scale.yaml) [![Installs](https://img.shields.io/badge/dynamic/json?style=for-the-badge&color=blue&label=installs&cacheSeconds=3600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.dockhand.total)](https://analytics.home-assistant.io/custom_integrations.json)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/raetha/ha-dockhand/main/docs/brand/logo.svg" alt="Dockhand logo" width="256">
+  <img src="docs/brand/logo.svg" alt="Dockhand logo" width="256">
 </p>
 
 # Dockhand for Home Assistant
