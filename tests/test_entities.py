@@ -1552,6 +1552,26 @@ def test_untagged_images_are_one_entity_with_a_translated_name():
     assert sensor.extra_state_attributes["tags"] == []
 
 
+def test_untagged_images_stay_at_0_when_there_are_none():
+    """Untagged images come with updates and go with prunes; the entity
+    stays meanwhile, so its statistics aren't orphaned each time."""
+    sensor = _make_image([IMAGE], "<none>")
+    assert sensor.native_value == 0
+    assert sensor.extra_state_attributes == {
+        "tags": [],
+        "digests": [],
+        "size_bytes": None,
+        "created": None,
+        "containers": [],
+        "version": None,
+        "vendor": None,
+        "title": None,
+        "source": None,
+    }
+    # A repository's own entity still has no state once its images are gone.
+    assert _make_image([], "nginx").native_value is None
+
+
 def test_image_lists_the_containers_using_it():
     """Matched by image ID, whichever form the container gives it in."""
     fast = _fast_coord(
@@ -2617,6 +2637,23 @@ async def test_setup_entry_creates_one_image_entity_per_repository(hass):
     ]
 
 
+async def test_setup_entry_always_creates_the_untagged_entity(hass):
+    from custom_components.dockhand.sensor import async_setup_entry
+
+    entry = _make_image_setup_entry(hass, [IMAGE])
+    add_entities = MagicMock()
+    await async_setup_entry(hass, entry, add_entities)
+    created = [e for call in add_entities.call_args_list for e in call.args[0]]
+    assert sorted(
+        e.unique_id
+        for e in created
+        if type(e).__name__ in ("DockhandImageSensor", "DockhandUntaggedImagesSensor")
+    ) == [
+        f"{ENTRY_ID}_{ENV_ID}_image_<none>",
+        f"{ENTRY_ID}_{ENV_ID}_image_nginx",
+    ]
+
+
 async def test_entity_not_duplicated_within_the_same_session(hass):
     """A poll with the same data doesn't add an entity the setup already
     added (known_entity_ids). The registry is seeded between the calls,
@@ -3525,3 +3562,37 @@ def test_container_count_pinned_digest_and_held_updates():
     assert attrs["pinned_digest"] == 2
     assert attrs["held"] == 1
     assert attrs["pending"] == 4
+
+
+def test_container_vulnerability_sensor_follows_the_slow_poll():
+    """Its value and availability come from the slow poll's counts by
+    container, and its inputs change with them so the fast poll writes."""
+    from custom_components.dockhand.sensor import DockhandContainerVulnerabilitySensor
+
+    web = container("web")
+    fast = fast_coordinator({1: {"containers": [web]}})
+    slow = slow_coordinator(
+        {1: {"container_vulnerabilities": {"web": {"critical": 3}}}},
+        attrs={"last_update_success": True},
+    )
+    sensor = DockhandContainerVulnerabilitySensor(
+        fast, slow, "E", 1, "local", "http://dh", web, "critical"
+    )
+    assert sensor.unique_id == "E_1_container_web_vulnerabilities_critical"
+    assert sensor.translation_key == "vulnerabilities_critical"
+    assert sensor.entity_category is EntityCategory.DIAGNOSTIC
+    assert sensor.native_value == 3
+    assert sensor.available
+    before = sensor._update_inputs()
+
+    slow.data = {
+        "environments": {
+            1: {
+                "container_vulnerabilities": None,
+                "fetch_failures": {"container_vulnerabilities"},
+            }
+        }
+    }
+    assert sensor.native_value is None
+    assert not sensor.available
+    assert sensor._update_inputs() != before

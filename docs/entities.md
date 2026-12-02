@@ -17,6 +17,7 @@ myenv                                       ← Environment device
 │   └── myenv – Containers – mycontainer   ← Container device
 │       ├── switch  (primary — no suffix)
 │       ├── sensor.State
+│       ├── sensor.State since         ← disabled by default
 │       ├── sensor.Health              ← only if container has a healthcheck
 │       ├── button.Restart
 │       ├── update                     ← if container updates enabled
@@ -54,6 +55,8 @@ Dockhand – Schedules  (if enabled)         ← Global hub device (not env-spec
     ├── sensor.Next run
     └── sensor.Last status
 ```
+
+The Dockhand device is named after the integration entry once you rename it (**Settings → Devices & services → Dockhand**, the entry's ⋮ menu → **Rename**), otherwise after Dockhand's address. With several Dockhands, give each a useful name, like `dockhand1` and `dockhand2`: the cards use it for what belongs to a Dockhand rather than an environment, such as global schedules.
 
 **Entity ID convention:** `<platform>.<env>_<type>_<name>_<attribute>` — for example `sensor.myenv_containers_mycontainer_state` or `switch.myenv_stacks_mystack`. The type segment (`containers`, `stacks`, `images`, etc.) makes entity_ids unambiguous even when a container and stack share the same name.
 
@@ -94,9 +97,9 @@ If you're also running the Portainer integration, note that this integration use
 | Newer version tags | sensor | containers whose only update is a newer version tag (moving to it means changing the image tag) |
 | Image count, Volume count, Network count | sensor | count of each on the environment |
 | Update all | button | Updates every container in the environment with a pending update in one batch (pull, scan if configured, recreate) — matches Dockhand's own "Update all" button exactly. Named "Update all containers" (a static name; Dockhand's own button shows a live "(N)" count, but a changing friendly name on a persistent entity reads as confusing churn in HA's own history, so ours doesn't). "Pending update" considers both the cheap cached check and, if enabled, the precise digest check — a container flagged by either counts. System containers are excluded from the count and from the update, same as Dockhand's own button. Goes through the same queue as Install, so each container's update entity shows its progress. **Only exists while Enable update entities is on**, and is unavailable while nothing is pending, so automations and dashboards can rely on its entity ID — this is the one thing that toggle actually gates besides entity display, since leaving it available with update entities disabled would be a backdoor to triggering real updates from HA |
-| Prune unused images, Prune stopped containers, Prune unused networks, Prune unused volumes | button | Disabled by default, since pruning deletes: check what an environment has before turning one on, especially volumes, which take their data with them. The same as `dockhand.prune` for one kind of resource. Images follow the environment's **Image prune mode** (dangling only, unless it's set to all). Home Assistant can't ask for confirmation on a button entity itself, so pressing **Press** in its dialog prunes at once; a dashboard card can ask first with `confirmation: true` in its tap action |
+| Prune unused images, Prune stopped containers, Prune unused networks, Prune unused volumes, Prune build cache | button | Disabled by default, since pruning deletes: check what an environment has before turning one on, especially volumes, which take their data with them. The same as `dockhand.prune` for one kind of resource. Images follow the environment's **Image prune mode** and the build cache its **Build cache prune mode** (dangling only, unless set to all). Prune build cache needs Dockhand 1.0.60 or newer, and is unavailable before that. Home Assistant can't ask for confirmation on a button entity itself, so pressing **Press** in its dialog prunes at once; a dashboard card can ask first with `confirmation: true` in its tap action |
 
-**Environment settings** (configuration entities), changing the environment's settings in Dockhand. Each appears only once the token can read that setting; changing one needs the permission in the table above (a token that can't gets Dockhand's "permission denied" and the setting stays as it was).
+**Environment settings** (configuration entities), changing the environment's settings in Dockhand. Each appears only once the token can read that setting; changing one needs the permission in the table above (a token that can't gets Dockhand's "permission denied" and the setting stays as it was). A change made here shows at once; one made in Dockhand's own settings shows within 10 minutes, since Dockhand doesn't announce setting changes and they're read with the other slowly changing data.
 
 | Entity | Type | Notes |
 |---|---|---|
@@ -104,6 +107,8 @@ If you're also running the Portainer integration, note that this integration use
 | Update checks, Auto update | switch | The environment's scheduled update check, and whether it installs what it finds (unavailable while update checks are off) |
 | Image pruning | switch | Scheduled removal of unused images |
 | Image prune mode | select | `dangling` (untagged images only) or `all` (every unused image) |
+| Build cache pruning | switch | Scheduled removal of Docker's build cache (Dockhand 1.0.60+, not created before) |
+| Build cache prune mode | select | `dangling` (cache nothing refers to any more) or `all` (all unused cache; stacks built on deploy then rebuild every service on their next deploy). Changing it keeps the age and space limits set in Dockhand |
 | Vulnerability scanner | select | `none`, `grype`, `trivy` or `both`; the read-only **Vulnerability scanning** sensor says whether one is set |
 
 The schedules themselves (when update checks and pruning run) stay in Dockhand.
@@ -143,8 +148,11 @@ The container's device shows its image's version where a physical device shows i
 | Entity | Type | Notes |
 |---|---|---|
 | State | sensor | One of Docker's states: `created`, `running`, `paused`, `restarting`, `removing`, `exited` or `dead` (shown translated; anything else Docker might add later shows as unknown). Attributes include `image`, `networks`, `tags` (see [Tags](#tags)), `exit_code` while the container is exited, `restart_count` while it's restarting (Dockhand only counts restarts then), and `system_container` (`true` for Dockhand's own container and Hawser agents) |
+| State since | sensor | When the container entered its current state: when it started while it runs (or is paused or restarting), when it stopped otherwise, and when it was created if it never ran. A timestamp, so dashboards show it as "3 hours ago", and it stays right across Home Assistant restarts, unlike the State sensor's own last change. Read from Docker's details for the container when it's first seen and whenever its state changes or it restarts, never on every poll, and only for the containers where it's turned on. Disabled by default; turn it on for every container with **State since** under **Container entities** in Configure |
 | Health | sensor | `healthy`, `unhealthy` or `starting`. Only created for containers with a Docker healthcheck configured — enabled by default |
-| Docker event | event | Fires when Docker reports the container starting, stopping, dying (with its `exit_code`), being killed, running out of memory, restarting, pausing, resuming, being updated, or its health check passing, failing or starting — for automations, like the Portainer integration's. Comes from the live feed (see [Data Updates](data-updates.md)), so it's unavailable for environments Dockhand doesn't send events for, and misses events while the feed is disconnected. Disabled by default |
+| Vulnerabilities | sensor | Diagnostic: total findings in the container's image, from Dockhand's own scans (Dockhand 1.0.59+). Created for every container while **Vulnerability scanning** is on for the environment; unknown until the image has been scanned. Disabled by default; turning on **Vulnerabilities** under **Container entities** in Configure turns it and the four below on for every container |
+| Critical, High, Medium, Low vulnerabilities | sensor | Findings of each severity, the same way |
+| Docker event | event | Fires when Docker reports the container starting, stopping, dying (with its `exit_code`), being killed, running out of memory, restarting, pausing, resuming, being updated (with Dockhand 1.0.59 or later, also when Dockhand updates it to a new image), or its health check passing, failing or starting — for automations, like the Portainer integration's. Comes from the live feed (see [Data Updates](data-updates.md)), so it's unavailable for environments Dockhand doesn't send events for, and misses events while the feed is disconnected. Disabled by default |
 | Container | switch | turn on = start (or resume, if paused), turn off = stop. **Not created for system containers** (Dockhand itself, or a Hawser agent) — see note below |
 | Restart | button | restarts the container, or starts it if stopped. **Not created for system containers** — see note below |
 | Pause | button | freeze a running container's processes; unavailable unless it's running. Turning the container's switch on resumes it. Disabled by default in the entity registry. **Not created for system containers** — see note below |
@@ -199,7 +207,7 @@ One entity per repository, as Dockhand's Images page lists them, living under th
 | Entity | Type | Notes |
 |---|---|---|
 | *repository* | sensor | Named for the repository (e.g. `jellyfin/jellyfin`), covering every image of it: `jellyfin/jellyfin:latest` and `:10.9` are one entity. State is how many containers use its images (0 = unused, a candidate for pruning). Attributes: `tags` (the tags in this repository, e.g. `latest`, newest image first), `containers` (the containers using them), `digests`, `size_bytes` (the largest image's, as Dockhand shows it), `created` (the newest image's), and the newest image's `version`, `vendor`, `title` and `source` labels. An image tagged in two repositories counts in both |
-| Untagged | sensor | Every image without a tag or a digest's repository (Dockhand's `<none>` group): dangling layers left by pulls and builds, the ones Prune unused images removes first |
+| Untagged | sensor | Every image without a tag or a digest's repository (Dockhand's `<none>` group): dangling layers left by pulls and builds, the ones Prune unused images removes first. Always there while images are enabled, at 0 when there are none: they come with every update and go with every prune, and an entity that came and went with them would leave its statistics orphaned each time |
 
 ### Network (optional, 600 s)
 

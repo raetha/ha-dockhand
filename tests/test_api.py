@@ -9,6 +9,7 @@ Covers: _request (all paths), async_probe, API endpoint URL construction,
 
 from __future__ import annotations
 
+import logging
 from contextlib import asynccontextmanager
 from unittest.mock import AsyncMock, MagicMock
 
@@ -25,13 +26,14 @@ from custom_components.dockhand.api import (
 )
 
 
-def _resp(status=200, json_data=None, text=""):
+def _resp(status=200, json_data=None, text="", content_type=""):
     r = MagicMock()
     r.status = status
+    r.headers = {"Content-Type": content_type} if content_type else {}
     r.json = (
         AsyncMock(return_value=json_data)
         if json_data is not None
-        else AsyncMock(side_effect=Exception("no json"))
+        else AsyncMock(side_effect=ValueError("no json"))
     )
     r.text = AsyncMock(return_value=text)
     return r
@@ -100,9 +102,33 @@ async def test_request_200_returns_json():
     assert r == {"k": "v"}
 
 
-async def test_request_200_no_json_returns_text():
-    r = await _client(_session(_resp(200, text="plain")))._request("GET", "/api/x")
-    assert r == "plain"
+async def test_request_200_web_page_is_not_dockhands_api(caplog):
+    """Home Assistant's own page for a Dockhand app answers 200 with HTML."""
+    page = "<!DOCTYPE html><html><head><title>Home Assistant</title>"
+    resp = _resp(200, text=page, content_type="text/html; charset=utf-8")
+    with (
+        caplog.at_level(logging.DEBUG, logger="custom_components.dockhand.api"),
+        pytest.raises(
+            DockhandUnexpectedResponseError, match="a web page that isn't Dockhand"
+        ) as err,
+    ):
+        await _client(_session(resp))._request("GET", "/api/x")
+    assert "HTTP 200, text/html" in str(err.value)
+    assert "check that the API URL" in str(err.value)
+    assert "Home Assistant</title>" in caplog.text
+
+
+async def test_request_200_other_text_is_not_dockhands_api():
+    with pytest.raises(DockhandUnexpectedResponseError, match="something that") as err:
+        await _client(_session(_resp(200, text="plain")))._request("GET", "/api/x")
+    assert "no content type" in str(err.value)
+
+
+async def test_request_body_that_cannot_be_read_still_raises():
+    resp = _resp(200)
+    resp.text = AsyncMock(side_effect=UnicodeDecodeError("utf-8", b"", 0, 1, "x"))
+    with pytest.raises(DockhandUnexpectedResponseError):
+        await _client(_session(resp))._request("GET", "/api/x")
 
 
 async def test_request_correct_url_constructed():
@@ -150,9 +176,42 @@ async def test_request_accept_json_without_token():
 
 async def test_probe_success_calls_host_with_no_env_param():
     c = _client(token="dh_tok")
-    c._request = AsyncMock(return_value={"hostname": "docker-host"})
+    c._request = AsyncMock(
+        return_value={"hostname": "docker-host", "platform": "linux"}
+    )
     await c.async_probe()
     c._request.assert_called_once_with("GET", "/api/host")
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [
+        ({"result": "ok"}, "an object with result"),
+        ({"hostname": "h"}, "an object with hostname"),
+        ({}, "no keys"),
+    ],
+)
+async def test_probe_refuses_an_answer_that_isnt_dockhands(answer, message):
+    c = _client()
+    c._request = AsyncMock(return_value=answer)
+    with pytest.raises(DockhandUnexpectedResponseError, match=message):
+        await c.async_probe()
+
+
+@pytest.mark.parametrize(
+    ("answer", "message"),
+    [
+        ({"error": "Environment not found"}, "Dockhand said: Environment not found"),
+        ({"message": "nope"}, "Dockhand said: nope"),
+        (None, "got nothing"),
+        ("text", "got str 'text'"),
+    ],
+)
+async def test_unexpected_shapes_say_what_came_back(answer, message):
+    c = _client()
+    c._request = AsyncMock(return_value=answer)
+    with pytest.raises(DockhandUnexpectedResponseError, match=message):
+        await c._get_list("/api/x")
 
 
 async def test_probe_propagates_auth_error():
@@ -423,6 +482,8 @@ async def test_recreate_container_tolerates_a_non_object_reply(action_client):
         ("images", False, "/api/prune/images?env=1&dangling=true"),
         ("images", True, "/api/prune/images?env=1&dangling=false"),
         ("volumes", True, "/api/prune/volumes?env=1"),
+        ("build_cache", False, "/api/prune/build-cache?env=1&all=false"),
+        ("build_cache", True, "/api/prune/build-cache?env=1&all=true"),
     ],
 )
 async def test_prune_returns_dockers_report(
@@ -432,7 +493,9 @@ async def test_prune_returns_dockers_report(
         "success": True,
         "result": {"SpaceReclaimed": 5},
     }
-    report = await action_client.async_prune(1, resource, all_images=all_images)
+    report = await action_client.async_prune(
+        1, resource, all_images=all_images, all_build_cache=all_images
+    )
     assert report == {"SpaceReclaimed": 5}
     assert action_client._request.call_args.args == ("POST", path)
 
@@ -899,6 +962,16 @@ async def test_get_vulnerabilities_count(client_with_mock_request):
     )
 
 
+async def test_get_container_vulnerabilities(client_with_mock_request):
+    client_with_mock_request._request.return_value = {"groupBy": "container"}
+    result = await client_with_mock_request.async_get_container_vulnerabilities(3)
+    assert result == {"groupBy": "container"}
+    assert (
+        client_with_mock_request._request.call_args.args[1]
+        == "/api/vulnerabilities/count?env=3&groupBy=container"
+    )
+
+
 async def test_get_recent_activity(client_with_mock_request):
     client_with_mock_request._request.return_value = {"events": [], "total": 0}
     await client_with_mock_request.async_get_recent_activity(3, limit=5)
@@ -1021,6 +1094,28 @@ async def test_environment_settings_requests(client_with_mock_request):
             {"enabled": False, "pruneMode": "all"},
         ),
         (
+            c.async_set_build_cache_prune_settings(
+                5,
+                {
+                    "enabled": True,
+                    "cronExpression": "0 3 * * 0",
+                    "pruneMode": "all",
+                    "until": "336h",
+                    "reservedSpace": 1024,
+                    "lastPruned": "2026-11-29T03:00:00Z",
+                },
+            ),
+            "POST",
+            "/api/environments/5/build-cache-prune",
+            {
+                "enabled": True,
+                "cronExpression": "0 3 * * 0",
+                "pruneMode": "all",
+                "until": "336h",
+                "reservedSpace": 1024,
+            },
+        ),
+        (
             c.async_set_scanner(5, "trivy"),
             "POST",
             "/api/settings/scanner",
@@ -1038,6 +1133,8 @@ async def test_environment_settings_reads(client_with_mock_request):
     c._request.return_value = {"settings": {"enabled": True, "pruneMode": "all"}}
     assert (await c.async_get_image_prune_settings(5))["pruneMode"] == "all"
     assert c._request.call_args.args[1] == "/api/environments/5/image-prune"
+    assert (await c.async_get_build_cache_prune_settings(5))["pruneMode"] == "all"
+    assert c._request.call_args.args[1] == "/api/environments/5/build-cache-prune"
     c._request.return_value = {"settings": {"scanner": "both"}}
     assert await c.async_get_scanner_setting(5) == "both"
     assert (
@@ -1049,4 +1146,5 @@ async def test_environment_settings_reads(client_with_mock_request):
     assert c._request.call_args.kwargs["json"] == {"scanner": "none"}
     c._request.return_value = "oops"
     assert await c.async_get_image_prune_settings(5) == {}
+    assert await c.async_get_build_cache_prune_settings(5) == {}
     assert await c.async_get_scanner_setting(5) is None

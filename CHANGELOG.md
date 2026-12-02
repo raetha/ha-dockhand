@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-01
+
+### Added
+
+- Build cache pruning (Dockhand 1.0.60 or newer), alongside the other prune controls: a **Prune build cache** button on each environment (disabled by default, like the other prune buttons), **Build cache pruning** and **Build cache prune mode** settings for Dockhand's scheduled pruning, and `build_cache` (with `all_build_cache`) in the `dockhand.prune` action.
+- A **State since** sensor on each container: when it started, or when it stopped if it isn't running, so a dashboard can show how long it has been up ("3 hours ago"), and it stays right when Home Assistant restarts. Disabled by default: turn it on for every container with **State since** under **Container entities** in Configure. Dockhand's container list doesn't include these times, so they're read from each container's details, only when its state changes.
+- Vulnerabilities sensors on each container, the total and each severity like the environment's, with Dockhand 1.0.59 or later and vulnerability scanning on, so you can see which containers to update first. Disabled by default: turn them on for every container with **Vulnerabilities** under **Container entities** in Configure.
+
+### Changed
+
+- Ready for Home Assistant 2026.12, which deprecates the way device details were put together here: no deprecation warnings about Dockhand's devices in its log.
+- The Dockhand device takes the integration entry's name once you rename the entry (for example `dockhand1`), rather than always its address; Dockhand Cards use that name for global schedules and the dashboard's choice of instance.
+- The entity lists under Environment, Container and Stack entities in Configure are in alphabetical order, in your language.
+- No more repair while Dockhand polls for Docker events: from Dockhand 1.0.59 polling only delays them, by the poll interval (a minute by default). An ignored one is cleared too. The Data Updates docs explain the trade-off.
+- Italian and Dutch use Dockhand's own words for the same things (Dockhand 1.0.60 added both languages), such as *image*, *network*, *deploy* and *prune*, so names match what you see in Dockhand.
+
+### Fixed
+
+- Short-lived containers (a `docker run --rm` job, a `compose run` task, the copy Dockhand keeps of a container while updating it) no longer get a device and entities that disappear moments later, each time leaving orphaned long-term statistics. A newly created container now shows up once it has been there for a minute; containers recreated under the same name, as updates and redeploys do, still show at once.
+- The **Untagged** image sensor stays when an environment has no untagged images, showing 0, instead of disappearing after each image prune and coming back with the next update. Each disappearance left its long-term statistics orphaned (Spook reports these as "Orphaned long-term statistics found").
+- Setup no longer accepts an address that answers with something other than Dockhand, such as Home Assistant's own page for a Dockhand app (`/app/...`), which used to leave an instance that looked set up but never showed any data. It now says the address isn't Dockhand's API, and the debug log shows what answered and why setup refused it.
+- When Dockhand answers with something that isn't its API (a login page, a proxy error), the entities show as unavailable and the error says what answered, instead of everything quietly showing nothing.
+- Dockhand 1.0.60's build cache prune schedules get a translated type and an Enabled switch, like image prune schedules, alongside their Run button.
+- The repair for data Dockhand couldn't provide names what failed in your language (for example "Git stacks, container runtime settings") rather than internal names like `git_stacks`.
+
+### Internal
+
+- Type checking follows Home Assistant core's newer `truthy-bool` setting.
+- The quality scale check reads Home Assistant's rule list through GitHub's API with the workflow's token in CI, and retries a rate-limited or failed download twice before failing.
+- Development tools updated: Ruff 0.17.6 and Home Assistant's hassfest check.
+- The manifest declares the integration's quality scale tier (Platinum, by our own assessment of `quality_scale.yaml`), shown as a badge in the README; the quality scale check fails if the declared tier stops matching the rules.
+- The license names the copyright holder as Elias Hunt (raetha).
+
 ## [2.1.0] - 2026-11-20
 
 Each container and stack now carries only its own Dockhand tags, and the Dockhand cards 2.1.0, released alongside, show a stack's tags on its containers. Update both together.
@@ -1532,7 +1565,8 @@ No-auth installations are unaffected.
 
 Initial stable release.
 
-[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.1.0...HEAD
+[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.2.0...HEAD
+[2.2.0]: https://github.com/raetha/ha-dockhand/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/raetha/ha-dockhand/compare/2.0.1...2.1.0
 [2.0.1]: https://github.com/raetha/ha-dockhand/compare/2.0.0...2.0.1
 [2.0.0]: https://github.com/raetha/ha-dockhand/compare/v1.11.3...2.0.0

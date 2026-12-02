@@ -8,13 +8,15 @@ Home Assistant only validates that file for core integrations, and the rules cha
 
 | Check | Where | Catches |
 |---|---|---|
-| `scripts/check_quality_scale.py` | CI (`quality-scale` job), `scripts/run_tests.sh --full` | A rule Home Assistant added or retired that `quality_scale.yaml` doesn't match; an unknown status; a `todo`/`exempt` rule with no reason given |
+| `scripts/check_quality_scale.py` | CI (`quality-scale` job), `scripts/run_tests.sh --full` | A rule Home Assistant added or retired that `quality_scale.yaml` doesn't match; an unknown status; a `todo`/`exempt` rule with no reason given; a `quality_scale` tier in `manifest.json` other than the highest one the rules support |
 | `mypy` with `mypy.ini` (Home Assistant core's strict settings) | CI (`tests` job), `run_tests.sh --full` | **strict-typing** — including missing `@override` and use of deprecated Home Assistant APIs |
 | `pytest --cov-fail-under=100` | CI (`tests` job), `run_tests.sh --full` | Any line no test runs (**test-coverage** itself asks for 95%) |
 | hassfest | CI | Manifest, translations, and `quality_scale.yaml` syntax |
 | `tests/test_config_flow.py` translation tests | pytest | **entity-translations**, **exception-translations**, **icon-translations** keys out of sync |
 
-`check_quality_scale.py` fetches the rule list from Home Assistant core's `dev` branch (`script/hassfest/quality_scale.py`, the same list hassfest uses), so a new rule can fail CI on a commit that didn't touch anything. That's intended: it's the signal to review the new rule.
+`manifest.json` declares the tier as `quality_scale` (a standard manifest key, checked by hassfest), and the README's Quality Scale badge reads it from `main`, so it shows the released tier. The tier is our own assessment: Home Assistant doesn't review custom integrations. A rule going back to `todo` fails the check until the manifest's tier is lowered to match, which lowers the badge with the next release.
+
+`check_quality_scale.py` fetches the rule list from Home Assistant core's `dev` branch (`script/hassfest/quality_scale.py`, the same list hassfest uses), so a new rule can fail CI on a commit that didn't touch anything. That's intended: it's the signal to review the new rule. In CI it's read through GitHub's API with the workflow's own token, since the raw file server rate-limits the shared runners' addresses; elsewhere it's read from the raw file. A rate limit, a server error or a network failure is retried twice, after 15 and 60 seconds; anything else (the file moved, a longer outage) fails at once or after those retries.
 
 ## Release review
 
@@ -41,6 +43,7 @@ Rule pages: `https://developers.home-assistant.io/docs/core/integration-quality-
 
 | Date | Release | Outcome |
 |---|---|---|
+| 2026-12-01 | 2.2.0 | No rule or developer-blog changes: developers.home-assistant hasn't changed since 2026-10-16 (checked from a clone, which also covers the check 2.0.1 and 2.1.0 couldn't run); core's `[mypy]` section gained the `truthy-bool` check (taken; it found one test of an attribute that's never falsy by its type), and its mypy 2.4.1 pin is unchanged. This release's additions checked against the rules they touch: the container vulnerability, State since and build cache prune entities (**entity-translations**, **icon-translations**, **entity-category**, **entity-disabled-by-default**), build cache in `dockhand.prune` (**action-exceptions**, **docs-actions**), the `not_dockhand` setup error (**config-flow**, **test-before-configure**), the retired event-collection repair, and new containers settling for a minute (**dynamic-devices**). Stale comments updated: **test-before-configure**, **entity-disabled-by-default**, **dynamic-devices**. |
 | 2026-11-20 | 2.1.0 | Narrows the stack `tags` attribute and adds diagnostics counts, with no new entity, action, option, repair or device type, so it touches no rule's status; the rule-change check still can't be run from a session (developers.home-assistant isn't reachable) and is left for the next release. |
 | 2026-11-19 | 2.0.1 | A cleanup fix with no new entity, action, option, repair or device type, so it touches no rule's status; the rule-change check against developers.home-assistant since 11-18 couldn't be run from this session and is left for the next release. |
 | 2026-11-18 | 2.0.0 | Re-checked for what landed since 11-17: the Git stack button's translated names (**entity-translations**: both names come from `strings.json`, the entity ID from the English one) and its rewrite on the fast data. Nothing else changed a rule's status. |

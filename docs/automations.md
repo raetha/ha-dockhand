@@ -8,7 +8,7 @@ Two actions, for administrators only (they delete data or replace a container):
 
 | Action | Does | Fields |
 |---|---|---|
-| `dockhand.prune` | Deletes unused Docker resources in one environment and returns what was removed (`space_reclaimed` in bytes, and `images_deleted` etc. per resource) | `device_id`: the environment's device. `resources`: any of `containers` (stopped ones), `images`, `volumes`, `networks`. `all_images`: also delete tagged images no container uses, not only dangling ones (default off) |
+| `dockhand.prune` | Deletes unused Docker resources in one environment and returns what was removed (`space_reclaimed` in bytes, and `images_deleted` etc. per resource) | `device_id`: the environment's device. `resources`: any of `containers` (stopped ones), `images`, `volumes`, `networks`, `build_cache` (Dockhand 1.0.60+). `all_images`: also delete tagged images no container uses, not only dangling ones (default off). `all_build_cache`: also delete build cache that's no longer used, not only dangling cache (default off) |
 | `dockhand.recreate_container` | Recreates a container from its current configuration, as saving it in Dockhand's editor does — a container that was running is started again | `device_id`: the container's device. `pull`: pull its image again first, picking up a newer image under the same tag (default on). Not for Dockhand's own container or Hawser agents |
 
 ```yaml

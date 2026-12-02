@@ -37,15 +37,19 @@ from .test_config_flow import _patch_full_setup
 FIXTURE = Path(__file__).parent / "fixtures" / "dockhand_environment.json"
 
 # Unknown here for a reason: a Hawser Standard connection has no agent to
-# have been seen, and an event entity has no state until an event.
-EXPECTED_UNKNOWN = {"hawser_last_seen", "docker_event"}
+# have been seen, an event entity has no state until an event, and when a
+# container entered its state comes from Docker's inspect data, which the
+# fixture (coordinator data, set up without fetching) doesn't hold.
+EXPECTED_UNKNOWN = {"hawser_last_seen", "docker_event", "state_since"}
 # Unavailable here for a reason: events are streamed, not polled; nothing
-# has an update to install; and Dockhand reports no resource use for a
-# stack with nothing running (staging and backup), so only its Running
-# containers has a value (0).
+# has an update to install; the fixture's Dockhand (1.0.57) predates build
+# cache pruning; and Dockhand reports no resource use for a stack with
+# nothing running (staging and backup), so only its Running containers has
+# a value (0).
 EXPECTED_UNAVAILABLE = {
     "select.dockhand_dockhand_example_internal_3000_event_poll_interval",
     "button.atlas_update_all_containers",
+    "button.atlas_prune_build_cache",
     *(
         f"sensor.atlas_stacks_{stack}_{stat}"
         for stack in ("staging", "backup")
@@ -81,7 +85,8 @@ async def setup_from_real_data(
     fast, slow = _coordinator_data()
     entry = config_entry(
         hass,
-        title="Dockhand",
+        # A new entry's title: its API URL.
+        title="http://dockhand.example.internal:3000",
         version=SCHEMA_VERSION,
         minor_version=SCHEMA_MINOR_VERSION,
         data={"api_url": "http://dockhand.example.internal:3000", "verify_ssl": True},
