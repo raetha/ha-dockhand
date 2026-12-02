@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Sharper Dockhand icon and logo in Home Assistant, made from Dockhand's own SVG logo. The icon now shows the ship alone, which stays readable at the small sizes Home Assistant shows it.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added
