@@ -6,6 +6,10 @@
 
 - Sharper Dockhand icon and logo in Home Assistant, made from Dockhand's own SVG logo. The icon now shows the ship alone, which stays readable at the small sizes Home Assistant shows it.
 
+### Internal
+
+- The README links its own files relatively again, so the Marketplace shows them from the version you're looking at (a test build included), not only once they reach `main`.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added

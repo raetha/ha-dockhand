@@ -13,7 +13,7 @@ The canonical guide for working on this repo. How the integration works and why 
 | `scripts/bump_version.sh` | Prepares a release pull request (version, dated changelog section, compare links) |
 | `scripts/check_quality_scale.py` | Compares `quality_scale.yaml` with Home Assistant's current rule list |
 | `scripts/brand.py` | Renders the brand PNGs in `custom_components/dockhand/brand/` from Dockhand's SVGs in `docs/brand/` |
-| `docs/configuration.md`, `entities.md`, `automations.md`, `data-updates.md`, `troubleshooting.md` | User docs. The README keeps installation, setup and use cases and links here with full `main` URLs, since the Marketplace shows only the README |
+| `docs/configuration.md`, `entities.md`, `automations.md`, `data-updates.md`, `troubleshooting.md` | User docs. The README keeps installation, setup and use cases and links here with relative links, which GitHub and the Marketplace both resolve against the version shown |
 | `docs/` | This guide, architecture, backlog, semver policy, quality scale, the runtime-controls design notes, audits |
 | `.github/workflows/build.yml` | All of CI: checks, releases, test builds (see "What CI does"); `stale.yml` marks inactive issues |
 
