@@ -19,6 +19,7 @@ from custom_components.dockhand.api import (
     DockhandAuthError,
     DockhandClient,
     DockhandError,
+    DockhandEnvUnreachableError,
     DockhandNotFoundError,
 )
 from custom_components.dockhand.coordinator import (
@@ -382,6 +383,22 @@ async def test_fast_empty_list_guard_resets_when_items_return(hass: HomeAssistan
     client.async_get_stacks.return_value = []
     await coord.async_refresh()
     assert coord.data["environments"][1]["unconfirmed"] == {"stacks"}
+
+
+async def test_fast_unreachable_environment_is_a_failed_fetch_every_poll(
+    hass: HomeAssistant,
+):
+    """Dockhand's empty list for an unreachable host, marked as such, never
+    counts as the environment's real contents, however long it lasts."""
+    client = _make_client(containers=[CONTAINER1])
+    coord = _fast(hass, client)
+    await coord.async_refresh()
+    client.async_get_containers = AsyncMock(
+        side_effect=DockhandEnvUnreachableError("unreachable")
+    )
+    for _ in range(3):
+        await coord.async_refresh()
+        assert "containers" in coord.data["environments"][1]["fetch_failures"]
 
 
 async def test_fast_failed_fetch_is_not_also_unconfirmed(hass: HomeAssistant):
