@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Basque (Euskara) translations for the integration.
+
 ### Fixed
 
 - Docker event entities are unavailable, and the live feed isn't held open, where Dockhand doesn't send events. From Dockhand 1.0.61 that's any environment with **Activity collection** off, Hawser Edge ones included; **Metrics collection** alone no longer counts.
