@@ -5,6 +5,7 @@
 ### Fixed
 
 - Docker event entities are unavailable, and the live feed isn't held open, where Dockhand doesn't send events. From Dockhand 1.0.61 that's any environment with **Activity collection** off, Hawser Edge ones included; **Metrics collection** alone no longer counts.
+- With Dockhand 1.0.61 or later, an environment whose Docker host can't be reached is reported as a failed fetch (a log warning and a repair notice) instead of being read as having no containers, stacks or images, so its devices are kept however long the host stays down.
 
 ### Changed
 

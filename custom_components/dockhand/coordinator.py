@@ -127,8 +127,10 @@ class _RemovalGuard:
     on its evidence.
 
     Dockhand's containers, stacks and images routes answer HTTP 200 with
-    `[]` when Docker can't be reached, and a container being recreated (an
-    update) briefly drops out of the list. Removing a device loses its
+    `[]` when Docker can't be reached (1.0.61 and later mark that, and the
+    client raises DockhandEnvUnreachableError, a plain failed fetch; older
+    releases don't), and a container being recreated (an update) briefly
+    drops out of the list on any version. Removing a device loses its
     entities' history in between, so whatever went missing has to still be
     missing on the next refresh, and an empty list also needs Dockhand's
     own count (when there is one) to agree.
