@@ -55,9 +55,10 @@ def test_matches_portainers_event_entity():
     ("stats", "containers", "available"),
     [
         ({"collectActivity": True}, [WEB], True),
-        ({"connectionType": "hawser-edge"}, [WEB], True),
         ({}, [WEB], False),  # Dockhand sends no events for it
-        ({"collectMetrics": True}, [], False),  # container gone
+        ({"collectMetrics": True}, [WEB], False),  # metrics alone sends none
+        ({"connectionType": "hawser-edge"}, [WEB], False),
+        ({"collectActivity": True}, [], False),  # container gone
     ],
 )
 def test_available_only_where_events_arrive(stats, containers, available):
