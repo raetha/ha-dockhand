@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Version** sensor on the Dockhand device: the Dockhand version running, for every install (the update entity needs an admin token and Docker access to Dockhand's own container). The cards' dashboard shows it as a badge.
+
 ### Fixed
 
 - Docker event entities are unavailable, and the live feed isn't held open, where Dockhand doesn't send events. From Dockhand 1.0.61 that's any environment with **Activity collection** off, Hawser Edge ones included; **Metrics collection** alone no longer counts.

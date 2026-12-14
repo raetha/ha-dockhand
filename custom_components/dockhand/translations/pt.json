@@ -270,6 +270,9 @@
           }
         }
       },
+      "dockhand_version": {
+        "name": "Versão"
+      },
       "hawser_agent_version": {
         "name": "Versão do agente Hawser",
         "state_attributes": {

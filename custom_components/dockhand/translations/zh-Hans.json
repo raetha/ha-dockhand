@@ -270,6 +270,9 @@
           }
         }
       },
+      "dockhand_version": {
+        "name": "版本"
+      },
       "hawser_agent_version": {
         "name": "Hawser 代理版本",
         "state_attributes": {
