@@ -270,6 +270,9 @@
           }
         }
       },
+      "dockhand_version": {
+        "name": "Wersja"
+      },
       "hawser_agent_version": {
         "name": "Wersja agenta Hawser",
         "state_attributes": {

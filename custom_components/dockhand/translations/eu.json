@@ -270,6 +270,9 @@
           }
         }
       },
+      "dockhand_version": {
+        "name": "Bertsioa"
+      },
       "hawser_agent_version": {
         "name": "Hawser agentearen bertsioa",
         "state_attributes": {
