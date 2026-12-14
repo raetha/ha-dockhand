@@ -457,7 +457,9 @@ rules:
       State and Health, stack Status, Online, connection type, settings
       switches). The update platform has no icon entry: Home Assistant's
       frontend shows the integration icon for update entities whatever
-      icons.json says.
+      icons.json says. One exception: the Dockhand device's Version sensor
+      sets _attr_icon to dockhand:logo, the integration's own icon set
+      (frontend.py), since icons.json only takes mdi: icons.
 
   reconfiguration-flow:
     status: done

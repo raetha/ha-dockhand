@@ -39,6 +39,7 @@ from .entity import (
     DockhandStackEntity,
 )
 from .entity_defaults import enabling_chosen
+from .frontend import DOCKHAND_ICON
 from .helpers import (
     CONTAINER_VULNERABILITY_SENSORS,
     UNTAGGED_IMAGES,
@@ -603,6 +604,8 @@ class DockhandVersionSensor(
     _attr_has_entity_name = True
     _attr_translation_key = "dockhand_version"
     _attr_entity_category = EntityCategory.DIAGNOSTIC
+    # Dockhand's own icon (frontend.py), which icons.json can't name.
+    _attr_icon = DOCKHAND_ICON
 
     def __init__(self, coordinator: DockhandVersionCoordinator, entry_id: str) -> None:
         super().__init__(coordinator)

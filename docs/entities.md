@@ -78,7 +78,7 @@ If you're also running the Portainer integration, note that this integration use
 | Default vulnerability scanner | select | Configuration: the scanner (`none`, `grype`, `trivy`, `both`) every environment without its own uses. Needs `settings: view` to appear and `settings: edit` to change |
 | Event collection mode | select | Configuration: how Dockhand collects Docker's events, `stream` (as they happen; Dockhand's default) or `poll`. Live updates and the Docker event entities depend on it (see [Data Updates](data-updates.md)). Needs `settings: view` to appear and `settings: edit` to change |
 | Event poll interval | select | Configuration: 30, 60, 120 or 300 seconds between polls. Available only in Poll mode, like Dockhand's own setting |
-| Version | sensor | Diagnostic: the Dockhand version running, from Dockhand's changelog every 6 hours, the same as the device's software version. Unlike the update entity it needs no admin token and works for every install, so it's the one to put on a dashboard |
+| Version | sensor | Diagnostic: the Dockhand version running, from Dockhand's changelog every 6 hours, the same as the device's software version. Unlike the update entity it needs no admin token and works for every install, so it's the one to put on a dashboard. Its icon is Dockhand's ship, `dockhand:logo`, which the integration adds to Home Assistant: any entity or card can use it |
 | Live updates | binary_sensor | Diagnostic, connectivity: whether Dockhand's live feed is connected. `in_use` is false while no environment sends events, when there's nothing to receive |
 
 ### Environment (always on, 60 s)
