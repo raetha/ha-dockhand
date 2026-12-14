@@ -369,6 +369,17 @@ async def test_no_update_entity_without_permission(hass: HomeAssistant):
     )
 
 
+async def test_version_sensor(hass: HomeAssistant, loaded_entry: MockConfigEntry):
+    """On every install, whether or not Dockhand's update check works."""
+    entity_id = _entity_id(hass, "sensor", f"{loaded_entry.entry_id}_instance_version")
+    assert entity_id == "sensor.dockhand_dh_test_3000_version"
+    assert hass.states.get(entity_id).state == "1.0.57"
+    version = loaded_entry.runtime_data.version_coordinator
+    version.async_set_updated_data("1.0.61")
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "1.0.61"
+
+
 async def test_live_updates_sensor(hass: HomeAssistant, loaded_entry: MockConfigEntry):
     entity_id = _entity_id(
         hass, "binary_sensor", f"{loaded_entry.entry_id}_instance_live_updates"

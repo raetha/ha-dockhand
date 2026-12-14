@@ -99,6 +99,9 @@
       "containers_in_stack": {
         "default": "mdi:docker"
       },
+      "dockhand_version": {
+        "default": "mdi:ferry"
+      },
       "hawser_agent_version": {
         "default": "mdi:transit-connection-variant"
       },

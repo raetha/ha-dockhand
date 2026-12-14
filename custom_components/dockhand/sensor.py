@@ -25,11 +25,13 @@ from .const import (
     CONF_ENABLE_SCHEDULES,
     CONF_ENABLE_VOLUMES,
     DEFAULT_ENABLE_RESOURCE_STATS,
+    DOMAIN,
 )
 from .coordinator import (
     DockhandFastCoordinator,
     DockhandSlowCoordinator,
     DockhandUpdateCoordinator,
+    DockhandVersionCoordinator,
 )
 from .entity import (
     DockhandContainerEntity,
@@ -49,6 +51,7 @@ from .helpers import (
     _container_has_version_suggestion_only,
     _container_inputs,
     _coordinator_env,
+    _device_id_instance,
     _ensure_env_devices,
     _ensure_hub_devices,
     _env_device,
@@ -574,6 +577,9 @@ async def async_setup_entry(
         return new
 
     # Initial registration
+    async_add_entities(
+        [DockhandVersionSensor(entry.runtime_data.version_coordinator, entry.entry_id)]
+    )
     async_add_entities(_build_fast_entities())
     async_add_entities(_build_slow_entities())
 
@@ -584,6 +590,31 @@ async def async_setup_entry(
     entry.async_on_unload(
         slow.async_add_listener(lambda: async_add_entities(_build_slow_entities()))
     )
+
+
+class DockhandVersionSensor(
+    CoordinatorEntity[DockhandVersionCoordinator], SensorEntity
+):
+    """The Dockhand version running, on the Dockhand device. The device's
+    software version shows it too, but only an entity can go on a
+    dashboard, and the update entity exists only where Dockhand's own
+    check works (not for Hawser-only installs)."""
+
+    _attr_has_entity_name = True
+    _attr_translation_key = "dockhand_version"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator: DockhandVersionCoordinator, entry_id: str) -> None:
+        super().__init__(coordinator)
+        self._attr_unique_id = f"{entry_id}_instance_version"
+        self._attr_device_info = DeviceInfo(
+            identifiers={(DOMAIN, _device_id_instance(entry_id))}
+        )
+
+    @property
+    @override
+    def native_value(self) -> str | None:
+        return self.coordinator.data
 
 
 # --------------------------------------------------------------------------- #
