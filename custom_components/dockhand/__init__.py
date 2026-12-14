@@ -53,6 +53,7 @@ from .coordinator import (
 )
 from .entity_defaults import async_enable_chosen, async_enable_runtime_controls
 from .events import DockhandEventStream
+from .frontend import async_register_icons
 from .helpers import (
     CONTAINER_STATS_SUFFIXES,
     CONTAINER_VULNERABILITY_SUFFIXES,
@@ -178,8 +179,10 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the integration's actions, once, whatever entries exist."""
+    """Register the integration's actions and its icon, once, whatever
+    entries exist."""
     async_setup_services(hass)
+    await async_register_icons(hass)
     return True
 
 

@@ -373,7 +373,9 @@ async def test_version_sensor(hass: HomeAssistant, loaded_entry: MockConfigEntry
     """On every install, whether or not Dockhand's update check works."""
     entity_id = _entity_id(hass, "sensor", f"{loaded_entry.entry_id}_instance_version")
     assert entity_id == "sensor.dockhand_dh_test_3000_version"
-    assert hass.states.get(entity_id).state == "1.0.57"
+    state = hass.states.get(entity_id)
+    assert state.state == "1.0.57"
+    assert state.attributes["icon"] == "dockhand:logo"
     version = loaded_entry.runtime_data.version_coordinator
     version.async_set_updated_data("1.0.61")
     await hass.async_block_till_done()
