@@ -1,4 +1,3 @@
-import asyncio
 import logging
 import time
 from collections.abc import Mapping
@@ -16,6 +15,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 
 from .api import DockhandClient
 from .const import (
@@ -41,7 +41,6 @@ from .const import (
     SCHEMA,
     SCHEMA_MINOR_VERSION,
     SCHEMA_VERSION,
-    SLOW_FIRST_REFRESH_WAIT,
     removed_to_drop,
     removed_to_keep,
     renames_to_mirror,
@@ -87,6 +86,7 @@ from .installs import DockhandInstaller
 from .migration import async_run_migrations
 from .retired import async_check_retired_entities, retired_entity
 from .services import async_setup_services
+from .slow_snapshot import SlowSnapshot
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -171,6 +171,8 @@ class DockhandData:
     # and entities the entry had afterwards. While neither changes there is
     # nothing new to remove, so most polls skip the registry passes.
     cleanup_seen: tuple[dict[str, Any], int, int] | None = None
+    # The slow data saved between restarts (slow_snapshot.py).
+    slow_snapshot: SlowSnapshot | None = None
 
 
 # Typed config entry alias — used throughout all platform setup functions
@@ -399,6 +401,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: DockhandConfigEntry) -> 
         ),
     )
 
+    # Before anything reads the slow data: start from the last saved copy,
+    # marked as not fetched, so the entities built from it exist from setup
+    # without the first fetch being waited for (slow_snapshot.py).
+    snapshot = SlowSnapshot(
+        hass, entry.entry_id, (await async_get_integration(hass, DOMAIN)).version or ""
+    )
+    await snapshot.async_restore(slow_coordinator)
+    entry.async_on_unload(snapshot.async_track(slow_coordinator))
+    entry.runtime_data.slow_snapshot = snapshot
+
     # Run any pending one-time registry migrations BEFORE pre-registering
     # devices.  Migration must see the old registry state; _register_devices
     # calls async_get_or_create with the new entry-scoped identifiers, so if
@@ -435,30 +447,21 @@ async def async_setup_entry(hass: HomeAssistant, entry: DockhandConfigEntry) -> 
         )
     )
 
-    # Only the fast data is needed to set up; the rest is fetched right after.
-    # A precise update check asks every image's registry (it may take
-    # minutes), so setup never waits on it. Setup does wait a little for the
-    # slow fetch (SLOW_FIRST_REFRESH_WAIT): the images, volumes, networks,
-    # schedules, git stacks, settings and vulnerability counts its entities
-    # come from are only known once it lands, and an entity not yet added
-    # shows as no longer provided rather than unknown. A slower fetch carries
-    # on in the background, and a failure waits for the next poll, as it
-    # always has.
-    first_refreshes = {
-        name: entry.async_create_background_task(
-            hass, coordinator.async_refresh(), f"dockhand first {name} refresh"
-        )
-        for name, coordinator in (
-            ("slow data", slow_coordinator),
-            ("update check", update_coordinator),
-            ("version", version_coordinator),
-        )
-        if coordinator is not None
-    }
-    await asyncio.wait(
-        {first_refreshes["slow data"]},
-        timeout=SLOW_FIRST_REFRESH_WAIT.total_seconds(),
-    )
+    # Only the fast data is needed to set up; the rest is fetched right after,
+    # so Home Assistant's startup never waits on it: the slow fetch reads
+    # several endpoints per environment, and a precise update check asks
+    # every image's registry (it may take minutes). Their entities are
+    # unavailable until it lands (those from the saved slow data included);
+    # a failure waits for the next poll, as it always has.
+    for name, coordinator in (
+        ("slow data", slow_coordinator),
+        ("update check", update_coordinator),
+        ("version", version_coordinator),
+    ):
+        if coordinator is not None:
+            entry.async_create_background_task(
+                hass, coordinator.async_refresh(), f"dockhand first {name} refresh"
+            )
 
     # Run cleanup immediately on setup so that stale registry entries from a
     # previous install/reload are removed before platforms add new entities.
@@ -1801,5 +1804,14 @@ async def async_remove_config_entry_device(
 
 async def async_unload_entry(hass: HomeAssistant, entry: DockhandConfigEntry) -> bool:
     """Unload Dockhand config entry."""
+    # Saved now, so a reload starts from the latest data, not the last
+    # delayed save.
+    if (snapshot := entry.runtime_data.slow_snapshot) is not None:
+        await snapshot.async_save()
     # runtime_data is cleaned up automatically by HA.
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: DockhandConfigEntry) -> None:
+    """Delete the entry's saved slow data."""
+    await SlowSnapshot(hass, entry.entry_id, "").async_remove()
