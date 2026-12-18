@@ -299,3 +299,34 @@ async def test_setup_enables_the_parts_of_a_type_chosen_earlier(hass: HomeAssist
     part = _entity(hass, entry, "env_1", "sensor", "disk_usage_images")
     async_enable_chosen(hass, entry)
     assert _disabled_by(hass, part) is None
+
+
+def test_device_info_as_a_dataclass_is_read_by_attribute():
+    """Home Assistant 2026.12 makes DeviceInfo a dataclass and deprecates
+    its dict access; before, it's a dict. Both are read."""
+    from types import SimpleNamespace
+
+    entity = Entity()
+    entity._attr_translation_key = "docker_event"
+    entity._attr_entity_registry_enabled_default = False
+    entity._attr_device_info = SimpleNamespace(  # type: ignore[assignment]
+        identifiers={(DOMAIN, "e_container_1_web")}
+    )
+    add = enabling_chosen("e", _options(container=["docker_event"]), MagicMock())
+    add([entity])
+    assert entity.entity_registry_enabled_default is True
+
+
+def test_no_home_assistant_names_deprecated_for_2027_12():
+    """UNDEFINED and UndefinedType from helpers.typing, and dict access on
+    DeviceInfo, warn from 2026.12 and stop working in 2027.12."""
+    import re
+    from pathlib import Path
+
+    source = Path(__file__).resolve().parent.parent / "custom_components" / "dockhand"
+    for path in source.glob("*.py"):
+        text = path.read_text()
+        assert not re.search(
+            r"helpers\.typing import .*\bUNDEFINED\b|UndefinedType", text
+        ), path
+        assert not re.search(r"device_info\b[^\n]*\.get\(", text), path
