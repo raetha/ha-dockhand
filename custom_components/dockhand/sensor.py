@@ -2048,7 +2048,13 @@ class BaseSlowEnvSensor(CoordinatorEntity[DockhandSlowCoordinator], SensorEntity
 class DockhandStackStatsDescription(SensorEntityDescription):
     """One of Dockhand's own stack totals — `key` is its unique_id suffix,
     the same as the matching container stats sensor's. There's no memory
-    percentage: Dockhand doesn't report one for a stack."""
+    percentage: Dockhand doesn't report one for a stack.
+
+    The byte counts are TOTAL, not TOTAL_INCREASING like a container's:
+    they're sums over the stack's containers, so one container restarting
+    drops the sum partway, which Home Assistant takes as a reset (a false
+    spike in statistics) when it's over 10% and warns about below that.
+    TOTAL counts the drop as a drop and keeps Dockhand's own numbers."""
 
     value_fn: Callable[[dict[str, Any]], float | int | None]
     # The value while none of the stack's containers runs (Dockhand then
@@ -2100,7 +2106,7 @@ STACK_STATS_SENSORS: tuple[DockhandStackStatsDescription, ...] = (
     DockhandStackStatsDescription(
         key="network_rx",
         translation_key="stack_network_rx",
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         value_fn=lambda t: _as_int(t.get("networkRx")),
         device_class=SensorDeviceClass.DATA_SIZE,
         native_unit_of_measurement=UnitOfInformation.BYTES,
@@ -2109,7 +2115,7 @@ STACK_STATS_SENSORS: tuple[DockhandStackStatsDescription, ...] = (
     DockhandStackStatsDescription(
         key="network_tx",
         translation_key="stack_network_tx",
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         value_fn=lambda t: _as_int(t.get("networkTx")),
         device_class=SensorDeviceClass.DATA_SIZE,
         native_unit_of_measurement=UnitOfInformation.BYTES,
@@ -2118,7 +2124,7 @@ STACK_STATS_SENSORS: tuple[DockhandStackStatsDescription, ...] = (
     DockhandStackStatsDescription(
         key="block_read",
         translation_key="stack_block_read",
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         value_fn=lambda t: _as_int(t.get("blockRead")),
         device_class=SensorDeviceClass.DATA_SIZE,
         native_unit_of_measurement=UnitOfInformation.BYTES,
@@ -2127,7 +2133,7 @@ STACK_STATS_SENSORS: tuple[DockhandStackStatsDescription, ...] = (
     DockhandStackStatsDescription(
         key="block_write",
         translation_key="stack_block_write",
-        state_class=SensorStateClass.TOTAL_INCREASING,
+        state_class=SensorStateClass.TOTAL,
         value_fn=lambda t: _as_int(t.get("blockWrite")),
         device_class=SensorDeviceClass.DATA_SIZE,
         native_unit_of_measurement=UnitOfInformation.BYTES,
