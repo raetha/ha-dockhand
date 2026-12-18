@@ -9,7 +9,7 @@
 
 ### Fixed
 
-- After a restart or reload, entities built from the 10-minute data (images, volumes, networks, schedules, git stacks, environment settings, and each container's vulnerability counts) no longer show as no longer provided, offering to delete them, until that data first arrives: setup waits for it, up to 20 seconds, and a container's vulnerability sensors follow the data as soon as it lands instead of on the next poll.
+- After a restart or reload, entities built from the 10-minute data (images, volumes, networks, schedules, git stacks, environment settings, and each container's vulnerability counts) no longer show as no longer provided, offering to delete them, until that data first arrives. The integration keeps a copy of the last complete fetch and starts from it, so they're there from the start, unavailable until the live data lands a few seconds later; Home Assistant's startup still doesn't wait for it, and the copy never causes anything to be removed.
 - Docker event entities are unavailable, and the live feed isn't held open, where Dockhand doesn't send events. From Dockhand 1.0.61 that's any environment with **Activity collection** off, Hawser Edge ones included; **Metrics collection** alone no longer counts.
 - With Dockhand 1.0.61 or later, an environment whose Docker host can't be reached is reported as a failed fetch (a log warning and a repair notice) instead of being read as having no containers, stacks or images, so its devices are kept however long the host stays down.
 

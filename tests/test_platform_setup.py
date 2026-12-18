@@ -11,10 +11,8 @@ construct entities around rather than through.
 
 from __future__ import annotations
 
-import asyncio
 import copy
 from collections.abc import Callable
-from datetime import timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -28,7 +26,6 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.dockhand.const import DOMAIN
 
 from .conftest import (
-    api_client,
     config_entry,
     container,
     fast_coordinator,
@@ -392,82 +389,3 @@ async def test_setup_clears_the_retired_poll_repair(hass: HomeAssistant):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
     assert ir.async_get(hass).async_get_issue(DOMAIN, issue_id) is None
-
-
-def _entry(hass: HomeAssistant) -> MockConfigEntry:
-    return config_entry(
-        hass,
-        title="http://dh.test:3000",
-        data={"api_url": "http://dh.test:3000", "api_token": "t"},
-        options={},
-    )
-
-
-def _scanning_client() -> MagicMock:
-    """A Dockhand that scans, with counts for its one container."""
-    client = api_client()
-    stats = dict(client.async_get_dashboard_stats.return_value, scannerEnabled=True)
-    client.async_get_dashboard_stats.return_value = stats
-    client.async_get_all_dashboard_stats.return_value = [stats]
-    client.async_get_vulnerabilities_count.return_value = {"total": 3, "critical": 1}
-    client.async_get_container_vulnerabilities.return_value = {
-        "groupBy": "container",
-        "groups": [
-            {"id": "c1", "name": "my-app", "image": "my-app:1", "total": 3}
-            | {"critical": 1, "high": 2, "medium": 0, "low": 0}
-        ],
-    }
-    return client
-
-
-async def test_slow_data_entities_are_provided_straight_after_a_reload(
-    hass: HomeAssistant,
-):
-    """Setup waits for the first slow fetch, so the entities built from it
-    (here a container's vulnerability count) are back with their values,
-    not shown as no longer provided until it lands."""
-    entry = _entry(hass)
-    with (
-        patch("custom_components.dockhand.async_get_clientsession"),
-        patch(
-            "custom_components.dockhand.DockhandClient", return_value=_scanning_client()
-        ),
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        await hass.async_block_till_done()
-        reg = er.async_get(hass)
-        uid = f"{entry.entry_id}_1_container_my-app_vulnerabilities_critical"
-        entity_id = reg.async_get_entity_id("sensor", DOMAIN, uid)
-        reg.async_update_entity(entity_id, disabled_by=None)
-        await hass.config_entries.async_reload(entry.entry_id)
-        state = hass.states.get(entity_id)
-        assert state is not None and state.state == "1"
-
-
-async def test_slow_data_landing_after_setup_adds_its_entities_at_once(
-    hass: HomeAssistant,
-):
-    """A slow fetch outlasting setup's wait: its entities follow it, without
-    waiting for the next fast poll."""
-    client = _scanning_client()
-    answer = client.async_get_container_vulnerabilities.return_value
-    release = asyncio.Event()
-
-    async def slow_answer(env_id: int) -> dict:
-        await release.wait()
-        return answer
-
-    client.async_get_container_vulnerabilities.side_effect = slow_answer
-    entry = _entry(hass)
-    with (
-        patch("custom_components.dockhand.async_get_clientsession"),
-        patch("custom_components.dockhand.DockhandClient", return_value=client),
-        patch("custom_components.dockhand.SLOW_FIRST_REFRESH_WAIT", timedelta(0)),
-    ):
-        assert await hass.config_entries.async_setup(entry.entry_id)
-        reg = er.async_get(hass)
-        uid = f"{entry.entry_id}_1_container_my-app_vulnerabilities"
-        assert reg.async_get_entity_id("sensor", DOMAIN, uid) is None
-        release.set()
-        await hass.async_block_till_done(wait_background_tasks=True)
-        assert reg.async_get_entity_id("sensor", DOMAIN, uid) is not None

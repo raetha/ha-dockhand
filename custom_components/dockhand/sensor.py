@@ -11,7 +11,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfInformation
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -1474,6 +1474,23 @@ class DockhandContainerVulnerabilitySensor(BaseFastContainerSensor):
             f"{self._entry_id}_{env_id}_container_{self._container_name}"
             f"_{self._attr_translation_key}"
         )
+
+    @override
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        # Its counts and availability come from the slow poll, so it follows
+        # that too, not only the fast one (unavailable from the saved slow
+        # data at setup until the first fetch lands, slow_snapshot.py); the
+        # inputs check writes only what changed.
+        self.async_on_remove(
+            self._slow_coordinator.async_add_listener(self._handle_coordinator_update)
+        )
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        # Nothing is keyed on entity_id: rename in place (HA 2026.11+), as
+        # event.py explains.
+        super().async_entity_id_changed(old_entity_id)  # type: ignore[misc, unused-ignore]
 
     def _slow_env(self) -> dict:
         return _coordinator_env(self._slow_coordinator.data, self._env_id)
