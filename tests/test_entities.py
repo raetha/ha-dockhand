@@ -3316,6 +3316,16 @@ def test_stack_stats_report_dockhands_own_totals():
     assert sensors["cpu_percent"].extra_state_attributes is None
 
 
+def test_stack_byte_counts_may_drop_when_a_container_restarts():
+    """Sums over the stack's containers drop partway when one restarts:
+    TOTAL, not TOTAL_INCREASING like a container's own (#135)."""
+    from homeassistant.components.sensor import SensorStateClass
+
+    sensors = _stack_stats_sensors({"myapp": MYAPP_STACK_STATS})
+    for key in ("network_rx", "network_tx", "block_read", "block_write"):
+        assert sensors[key].state_class == SensorStateClass.TOTAL, key
+
+
 def test_stack_stats_have_no_memory_percent():
     """Dockhand reports no memory percentage for a stack, so neither do we."""
     assert "memory_percent" not in _stack_stats_sensors({})
