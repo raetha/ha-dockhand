@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import time
 from collections.abc import Mapping
@@ -40,6 +41,7 @@ from .const import (
     SCHEMA,
     SCHEMA_MINOR_VERSION,
     SCHEMA_VERSION,
+    SLOW_FIRST_REFRESH_WAIT,
     removed_to_drop,
     removed_to_keep,
     renames_to_mirror,
@@ -433,21 +435,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: DockhandConfigEntry) -> 
         )
     )
 
-    # Only the fast data is needed to set up; the rest is fetched right after,
-    # so setup doesn't wait on it: the slow fetch reads several endpoints per
-    # environment, and a precise update check asks every image's registry
-    # (it may take minutes). Their entities are unavailable until it lands,
-    # and the ones that need its data are added then; a failure waits for the
-    # next poll, as it always has.
-    for name, coordinator in (
-        ("slow data", slow_coordinator),
-        ("update check", update_coordinator),
-        ("version", version_coordinator),
-    ):
-        if coordinator is not None:
-            entry.async_create_background_task(
-                hass, coordinator.async_refresh(), f"dockhand first {name} refresh"
-            )
+    # Only the fast data is needed to set up; the rest is fetched right after.
+    # A precise update check asks every image's registry (it may take
+    # minutes), so setup never waits on it. Setup does wait a little for the
+    # slow fetch (SLOW_FIRST_REFRESH_WAIT): the images, volumes, networks,
+    # schedules, git stacks, settings and vulnerability counts its entities
+    # come from are only known once it lands, and an entity not yet added
+    # shows as no longer provided rather than unknown. A slower fetch carries
+    # on in the background, and a failure waits for the next poll, as it
+    # always has.
+    first_refreshes = {
+        name: entry.async_create_background_task(
+            hass, coordinator.async_refresh(), f"dockhand first {name} refresh"
+        )
+        for name, coordinator in (
+            ("slow data", slow_coordinator),
+            ("update check", update_coordinator),
+            ("version", version_coordinator),
+        )
+        if coordinator is not None
+    }
+    await asyncio.wait(
+        {first_refreshes["slow data"]},
+        timeout=SLOW_FIRST_REFRESH_WAIT.total_seconds(),
+    )
 
     # Run cleanup immediately on setup so that stale registry entries from a
     # previous install/reload are removed before platforms add new entities.
