@@ -24,6 +24,7 @@ from .api import (
     DockhandAuthError,
     DockhandClient,
     DockhandError,
+    DockhandPermissionError,
     DockhandUnexpectedResponseError,
 )
 from .const import (
@@ -297,8 +298,13 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 # Proceed to the options step to collect feature preferences.
                 self._confirmed_data = user_input
                 return await self.async_step_setup_options()
-            except DockhandAuthError:
+            except DockhandAuthError, DockhandPermissionError:
                 # Server requires authentication — proceed to token step.
+                # A 403 too: a proxy in front of Dockhand (such as a
+                # Dockhand app in Home Assistant) may refuse a request
+                # without a token itself, rather than pass it on for
+                # Dockhand's 401. A real refusal still shows once the
+                # token is checked.
                 self._connection_data = user_input
                 self._flow_origin = "user"
                 return await self.async_step_token()
@@ -446,6 +452,15 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 )
                 try:
                     await DockhandClient(session, probe_data).async_probe()
+                except DockhandPermissionError as err:
+                    # Without a token, a 403 may be a proxy asking for one
+                    # (as in async_step_user); with one, it's a refusal.
+                    if submitted_token:
+                        errors["base"], reason = _probe_failure(err)
+                    else:
+                        self._connection_data = probe_data
+                        self._flow_origin = "reconfigure"
+                        return await self.async_step_token()
                 except DockhandAuthError:
                     self._connection_data = probe_data
                     self._flow_origin = "reconfigure"
