@@ -89,6 +89,14 @@ The integration ships machine-generated translations:
 
 These were generated as a starting point to make the integration more accessible to non-English speakers. Native speaker corrections and improvements are very welcome.
 
+### Contributed translations
+
+A language or a correction someone contributed is theirs, so its strings are never regenerated or "improved" by machine. Machine-translate only what's new in it: a new key, or an English string reworded enough that the old translation no longer fits (fixing a typo or tightening the English isn't). Say in the pull request and the changelog which contributed languages got machine-translated strings, so a speaker can check them. Record each contribution here:
+
+| Code | Language | From | Notes |
+|---|---|---|---|
+| `eu` | Basque | jokinzengotita, #138 (2026-12) | Whole language. AI-assisted with the contributor's own review; no native-speaker review claimed |
+
 ### Correcting an existing translation
 
 1. Find the relevant file in `custom_components/dockhand/translations/` (e.g. `de.json` for German)
