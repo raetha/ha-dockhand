@@ -17,6 +17,7 @@
 
 ### Changed
 
+- When setup can't reach Dockhand, the message says why (host name not found, connection refused, a certificate problem, a timeout, or the HTTP status, such as 403 Forbidden from a proxy in front of Dockhand), and it's logged as a warning, since debug logging can't be turned on before setup ([#136](https://github.com/raetha/ha-dockhand/issues/136)).
 - Sharper Dockhand icon and logo in Home Assistant, made from Dockhand's own SVG logo. The icon now shows the ship alone, which stays readable at the small sizes Home Assistant shows it.
 
 ### Internal

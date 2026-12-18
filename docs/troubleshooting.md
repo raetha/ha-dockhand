@@ -4,7 +4,22 @@
 
 ## Troubleshooting
 
-**Cannot connect** Check the API URL is reachable from the HA host. If authentication is enabled, confirm your API token starts with `dh_` and was copied in full.
+**Cannot connect** The message says why in brackets, and Home Assistant's log has it as a warning:
+
+- *host name not found*: the name in the address doesn't resolve from the Home Assistant host.
+- *Connection refused*, or another network error: nothing listens at that address and port, or a firewall is in the way.
+- *TLS certificate not accepted*: an `https://` address with a self-signed or expired certificate; untick **Verify SSL certificate** or fix the certificate.
+- *no answer in time*: the address took too long to answer.
+- *HTTP 403 Forbidden*: something refused the request, usually a proxy or a Dockhand app in front of Dockhand that wants its own credentials (see below).
+- *HTTP 404, 502* and so on: the address answered, but not with Dockhand's API at that path, or a proxy couldn't reach Dockhand.
+
+If authentication is enabled, confirm your API token starts with `dh_` and was copied in full. For more detail before the integration is set up (when its **Enable debug logging** isn't there yet), add this to `configuration.yaml` and restart:
+
+```yaml
+logger:
+  logs:
+    custom_components.dockhand: debug
+```
 
 **"That address answered, but not as Dockhand's API"** Something answered at that address, but not Dockhand: usually Home Assistant's own page for an app (an address ending in `/app/...`) or a login page in front of Dockhand. Enter the address and port Dockhand itself listens on. With debug logging on, the log shows what answered instead (`answered HTTP 200 (text/html), not JSON`).
 
