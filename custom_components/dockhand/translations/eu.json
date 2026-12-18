@@ -73,7 +73,7 @@
       }
     },
     "error": {
-      "cannot_connect": "Ezin izan da Dockhand-era konektatu. Egiaztatu API URLa eta sare-konexioa.",
+      "cannot_connect": "Ezin izan da Dockhand-era konektatu ({reason}). Egiaztatu API URLa eta sare-konexioa.",
       "not_dockhand": "Helbide horrek erantzun du, baina ez Dockhand-en API gisa. Sartu Dockhand-en beraren helbidea eta ataka, ez Home Assistant-eko orri bat edo haren aurrean dagoen saio-hasierako orri bat; Home Assistant-eko Dockhand aplikazio baterako, ikusi konfigurazio-dokumentazioa.",
       "invalid_auth": "API token baliogabea. Ziurtatu dh_ aurrizkiarekin hasten den token osoa kopiatu duzula.",
       "already_configured": "Dockhand instantzia hau dagoeneko konfiguratuta dago."

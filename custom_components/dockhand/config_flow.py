@@ -1,7 +1,10 @@
 import logging
+import re
 from collections.abc import Mapping
+from http import HTTPStatus
 from typing import Any, override
 
+import aiohttp
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
@@ -17,7 +20,12 @@ from homeassistant.helpers.selector import (
 )
 
 from . import DockhandConfigEntry
-from .api import DockhandAuthError, DockhandClient, DockhandUnexpectedResponseError
+from .api import (
+    DockhandAuthError,
+    DockhandClient,
+    DockhandError,
+    DockhandUnexpectedResponseError,
+)
 from .const import (
     CONF_API_TOKEN,
     CONF_API_URL,
@@ -198,13 +206,40 @@ def _unique_id(api_url: str) -> str:
 _LOGGER = logging.getLogger(__name__)
 
 
-def _probe_failure(err: Exception) -> str:
-    """The form error for a failed connection check, logged with the reason
-    so a debug log shows why setup refused the address."""
+def _probe_failure(err: Exception) -> tuple[str, str]:
+    """The form error for a failed connection check, and the reason to show
+    in it. Logged as a warning too: setup can't have debug logging turned
+    on, so that's where a refused address has to explain itself."""
+    reason = _failure_reason(err)
+    _LOGGER.warning("Dockhand: connection check failed: %s", reason)
     _LOGGER.debug("Dockhand: connection check failed: %s", err, exc_info=err)
     if isinstance(err, DockhandUnexpectedResponseError):
-        return "not_dockhand"
-    return "cannot_connect"
+        return "not_dockhand", reason
+    return "cannot_connect", reason
+
+
+def _failure_reason(err: Exception) -> str:
+    """What went wrong, briefly: an HTTP status, a name or certificate
+    problem, a timeout, or the operating system's own words."""
+    if isinstance(err, DockhandError) and (
+        status := re.match(r"HTTP (\d{3})", str(err))
+    ):
+        code = int(status[1])
+        try:
+            return f"HTTP {code} {HTTPStatus(code).phrase}"
+        except ValueError:
+            return f"HTTP {code}"
+    if isinstance(err, aiohttp.ClientConnectorDNSError):
+        return "host name not found"
+    if isinstance(err, aiohttp.ClientSSLError):
+        return "TLS certificate not accepted"
+    if isinstance(err, aiohttp.ClientConnectorError):
+        return err.os_error.strerror or str(err.os_error)
+    if isinstance(err, TimeoutError):
+        return "no answer in time"
+    if isinstance(err, aiohttp.InvalidURL):
+        return "not a valid address"
+    return str(err) or type(err).__name__
 
 
 class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -240,6 +275,7 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> config_entries.ConfigFlowResult:
         """First step: URL and settings. Probe server to detect auth requirement."""
         errors: dict[str, str] = {}
+        reason = ""
         if user_input is not None:
             # Stripped here, once, rather than at each of the several
             # places this value gets used below (unique_id, the API
@@ -267,12 +303,13 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self._flow_origin = "user"
                 return await self.async_step_token()
             except Exception as err:
-                errors["base"] = _probe_failure(err)
+                errors["base"], reason = _probe_failure(err)
 
         return self.async_show_form(
             step_id="user",
             data_schema=_form(_connection_schema(user_input or {})),
             errors=errors,
+            description_placeholders={"reason": reason},
         )
 
     # ------------------------------------------------------------------ #
@@ -284,6 +321,7 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     ) -> config_entries.ConfigFlowResult:
         """Token step — shown only when the server requires authentication."""
         errors: dict[str, str] = {}
+        reason = ""
         if user_input is not None:
             merged = {**self._connection_data, **user_input}
             verify_ssl = merged.get(CONF_VERIFY_SSL, True)
@@ -303,12 +341,13 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except DockhandAuthError:
                 errors["base"] = "invalid_auth"
             except Exception as err:
-                errors["base"] = _probe_failure(err)
+                errors["base"], reason = _probe_failure(err)
 
         return self.async_show_form(
             step_id="token",
             data_schema=_form(_token_schema()),
             errors=errors,
+            description_placeholders={"reason": reason},
         )
 
     # ------------------------------------------------------------------ #
@@ -324,6 +363,7 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
         errors: dict[str, str] = {}
+        reason = ""
         entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
         if user_input is not None and entry:
             merged = {**entry.data, **user_input}
@@ -340,12 +380,13 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             except DockhandAuthError:
                 errors["base"] = "invalid_auth"
             except Exception as err:
-                errors["base"] = _probe_failure(err)
+                errors["base"], reason = _probe_failure(err)
 
         return self.async_show_form(
             step_id="reauth_confirm",
             data_schema=_form(_token_schema()),
             errors=errors,
+            description_placeholders={"reason": reason},
         )
 
     # ------------------------------------------------------------------ #
@@ -387,6 +428,7 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         Feature flags live in the Options flow.
         """
         errors: dict[str, str] = {}
+        reason = ""
         entry = self._get_reconfigure_entry()
         if user_input is not None:
             user_input[CONF_API_URL] = user_input[CONF_API_URL].strip()
@@ -409,7 +451,7 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     self._flow_origin = "reconfigure"
                     return await self.async_step_token()
                 except Exception as err:
-                    errors["base"] = _probe_failure(err)
+                    errors["base"], reason = _probe_failure(err)
                 else:
                     # A cleared token that still probes fine means auth is off.
                     updated = {**entry.data, **probe_data}
@@ -421,6 +463,7 @@ class DockhandConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="reconfigure",
             data_schema=_form(_reconfigure_schema(user_input or dict(entry.data))),
             errors=errors,
+            description_placeholders={"reason": reason},
         )
 
     def _url_used_elsewhere(self, api_url: str) -> bool:

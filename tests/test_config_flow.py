@@ -23,17 +23,22 @@ from pathlib import Path
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import aiohttp
+
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.dockhand.api import (
     DockhandAuthError,
+    DockhandError,
+    DockhandNotFoundError,
+    DockhandPermissionError,
     DockhandUnexpectedResponseError,
 )
 
 from .conftest import fast_coordinator, patch_setup, slow_coordinator
-from custom_components.dockhand.config_flow import _options_schema
+from custom_components.dockhand.config_flow import _failure_reason, _options_schema
 from custom_components.dockhand.const import SCHEMA_MINOR_VERSION, SCHEMA_VERSION
 
 BASE_CONNECTION = {
@@ -166,6 +171,62 @@ async def test_step_user_connection_error_shows_cannot_connect(hass: HomeAssista
         )
     assert result["type"] == FlowResultType.FORM
     assert result["errors"]["base"] == "cannot_connect"
+
+
+async def test_connection_error_says_why_in_the_form_and_the_log(
+    hass: HomeAssistant, caplog: pytest.LogCaptureFixture
+):
+    """Setup can't have debug logging on, so the reason is in the form and
+    logged as a warning (a proxy in front of Dockhand refusing, here)."""
+    result = await hass.config_entries.flow.async_init(
+        "dockhand", context={"source": "user"}
+    )
+    with _patch_client(probe_side_effect=DockhandPermissionError("HTTP 403: no")):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], BASE_CONNECTION
+        )
+    assert result["errors"]["base"] == "cannot_connect"
+    assert result["description_placeholders"] == {"reason": "HTTP 403 Forbidden"}
+    assert "connection check failed: HTTP 403 Forbidden" in caplog.text
+    assert any(r.levelname == "WARNING" for r in caplog.records)
+
+
+def _connector_error(cls: type, os_error: OSError) -> Exception:
+    return cls(MagicMock(), os_error)
+
+
+@pytest.mark.parametrize(
+    ("err", "reason"),
+    [
+        (DockhandError("HTTP 502: bad"), "HTTP 502 Bad Gateway"),
+        (DockhandError("HTTP 599: odd"), "HTTP 599"),
+        (DockhandNotFoundError("HTTP 404: x"), "HTTP 404 Not Found"),
+        (
+            _connector_error(aiohttp.ClientConnectorDNSError, OSError(-2, "no")),
+            "host name not found",
+        ),
+        (
+            _connector_error(aiohttp.ClientConnectorSSLError, OSError(1, "bad")),
+            "TLS certificate not accepted",
+        ),
+        (
+            _connector_error(
+                aiohttp.ClientConnectorError, OSError(111, "Connection refused")
+            ),
+            "Connection refused",
+        ),
+        (
+            _connector_error(aiohttp.ClientConnectorError, OSError("unreachable")),
+            "unreachable",
+        ),
+        (TimeoutError(), "no answer in time"),
+        (aiohttp.InvalidURL("x"), "not a valid address"),
+        (Exception("refused"), "refused"),
+        (Exception(), "Exception"),
+    ],
+)
+def test_failure_reasons(err: Exception, reason: str):
+    assert _failure_reason(err) == reason
 
 
 async def test_step_user_address_that_isnt_dockhand_says_so(
