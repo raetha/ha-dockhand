@@ -181,9 +181,13 @@ async def test_connection_error_says_why_in_the_form_and_the_log(
     result = await hass.config_entries.flow.async_init(
         "dockhand", context={"source": "user"}
     )
-    with _patch_client(probe_side_effect=DockhandPermissionError("HTTP 403: no")):
+    with _patch_client(probe_side_effect=DockhandAuthError("401")):
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], BASE_CONNECTION
+        )
+    with _patch_client(probe_side_effect=DockhandPermissionError("HTTP 403: no")):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"api_token": MOCK_TOKEN}
         )
     assert result["errors"]["base"] == "cannot_connect"
     assert result["description_placeholders"] == {"reason": "HTTP 403 Forbidden"}
@@ -278,6 +282,25 @@ async def test_step_user_verify_ssl_false_stored(hass: HomeAssistant):
 # ---------------------------------------------------------------------------
 # async_step_token
 # ---------------------------------------------------------------------------
+
+
+async def test_step_user_403_without_a_token_asks_for_one(hass: HomeAssistant):
+    """A proxy in front of Dockhand (a Dockhand app in Home Assistant, #114)
+    may refuse a request without a token itself, rather than pass it on for
+    Dockhand's 401: that asks for the token too."""
+    result = await hass.config_entries.flow.async_init(
+        "dockhand", context={"source": "user"}
+    )
+    with _patch_client(probe_side_effect=DockhandPermissionError("HTTP 403: no")):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], BASE_CONNECTION
+        )
+    assert result["step_id"] == "token"
+    with _patch_client():
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {"api_token": MOCK_TOKEN}
+        )
+    assert result["step_id"] == "setup_options"
 
 
 async def test_step_token_success_creates_entry(hass: HomeAssistant):
@@ -460,6 +483,29 @@ async def test_step_reconfigure_no_auth_strips_token(hass: HomeAssistant):
     assert result["type"] == FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert "api_token" not in entry.data
+
+
+async def test_step_reconfigure_403_asks_for_a_token_only_without_one(
+    hass: HomeAssistant,
+):
+    """With the token cleared, a 403 may be a proxy wanting one (#114); with
+    a token, it's a refusal, shown with its reason."""
+    entry = _entry_for(hass, "http://dh.test:3000")
+    refused = DockhandPermissionError("HTTP 403: no")
+    result = await hass.config_entries.flow.async_init(
+        "dockhand", context={"source": "reconfigure", "entry_id": entry.entry_id}
+    )
+    with _patch_client(probe_side_effect=refused):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {**BASE_CONNECTION, "api_token": MOCK_TOKEN}
+        )
+    assert result["errors"]["base"] == "cannot_connect"
+    assert result["description_placeholders"] == {"reason": "HTTP 403 Forbidden"}
+    with _patch_client(probe_side_effect=refused):
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {**BASE_CONNECTION, "api_token": ""}
+        )
+    assert result["step_id"] == "token"
 
 
 def _entry_for(hass: HomeAssistant, url: str, title: str | None = None):

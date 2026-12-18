@@ -10,6 +10,7 @@
 
 ### Fixed
 
+- Setup asks for the API token when the address answers 403 Forbidden without one, not only 401: a proxy in front of Dockhand, such as a Dockhand app in Home Assistant, may refuse a request without a token itself ([#114](https://github.com/raetha/ha-dockhand/issues/114)).
 - A stack's Network in/out and Disk read/write sensors no longer log "state is not strictly increasing" or put false spikes in long-term statistics when one of its containers restarts ([#135](https://github.com/raetha/ha-dockhand/issues/135)). They're now state class `total`, so a restart shows as a dip; existing statistics carry on, with nothing to fix.
 - No more deprecation warnings on Home Assistant 2026.12 about `DeviceInfo.get('identifiers')`, `UNDEFINED` and `UndefinedType`, which would stop the integration working in 2027.12 ([#133](https://github.com/raetha/ha-dockhand/issues/133), [#134](https://github.com/raetha/ha-dockhand/issues/134)). Older Home Assistant releases keep working.
 - After a restart or reload, entities built from the 10-minute data (images, volumes, networks, schedules, git stacks, environment settings, and each container's vulnerability counts) no longer show as no longer provided, offering to delete them, until that data first arrives. The integration keeps a copy of the last complete fetch and starts from it, so they're there from the start, unavailable until the live data lands a few seconds later; Home Assistant's startup still doesn't wait for it, and the copy never causes anything to be removed.
