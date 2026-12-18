@@ -142,6 +142,11 @@ def renames_to_mirror(schema: tuple[int, int] = SCHEMA) -> dict[str, str]:
 FAST_POLL_INTERVAL = timedelta(minutes=1)
 # Images, volumes, networks, schedules, git stacks, host details.
 SLOW_POLL_INTERVAL = timedelta(minutes=10)
+# How long setup waits for the first slow fetch. Entities built from its
+# data are only added once it's there, and until then Home Assistant shows
+# the ones it already knows as no longer provided; past this, setup goes on
+# and they follow when it lands.
+SLOW_FIRST_REFRESH_WAIT = timedelta(seconds=20)
 # Precise update checks: real registry queries for every container.
 PRECISE_UPDATES_POLL_INTERVAL = timedelta(hours=24)
 # Dockhand's own version: it only changes when Dockhand is upgraded, which

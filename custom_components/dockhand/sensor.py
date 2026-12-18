@@ -589,7 +589,13 @@ async def async_setup_entry(
         fast.async_add_listener(lambda: async_add_entities(_build_fast_entities()))
     )
     entry.async_on_unload(
-        slow.async_add_listener(lambda: async_add_entities(_build_slow_entities()))
+        # The fast entities too: a container's vulnerability counts come from
+        # the slow data, so its sensors can first be built when that lands.
+        slow.async_add_listener(
+            lambda: async_add_entities(
+                [*_build_slow_entities(), *_build_fast_entities()]
+            )
+        )
     )
 
 
