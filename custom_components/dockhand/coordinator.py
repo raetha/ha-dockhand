@@ -96,7 +96,7 @@ def _unwrap(
 
     `failures`/`key` are optional for genuinely inconsequential fetches — but
     every call site that feeds into anything cleanup logic could act on (see
-    __init__.py's _build_live_sets) MUST pass both. Without them, a real fetch
+    registry_cleanup.py's _build_live_sets) MUST pass both. Without them, a real fetch
     failure (DNS resolution failure, timeout, connection reset, a 5xx —
     anything) silently becomes indistinguishable from "genuinely empty," and
     downstream cleanup — which exists specifically to remove entities for
@@ -752,7 +752,7 @@ class DockhandFastCoordinator(_TimedCoordinator[dict[str, Any]]):
             "container_tags": container_tags,
             "stack_tags": stack_tags,
             "state_since": state_since,
-            # Checked by __init__.py's _build_live_sets before an empty
+            # Checked by registry_cleanup.py's _build_live_sets before an empty
             # list counts as grounds for cleanup. Unconfirmed emptiness
             # isn't a failure, so it raises no repair issue.
             "fetch_failures": failures,

@@ -27,6 +27,7 @@ A Dockhand **Version** sensor and Dockhand's own icon, Basque translations, clea
 
 ### Internal
 
+- The registry cleanup (what Dockhand still reports, and removing the rest) moved out of `__init__.py` into its own module, `registry_cleanup.py`, unchanged.
 - The README links its own files relatively again, so the Marketplace shows them from the version you're looking at (a test build included), not only once they reach `main`.
 - ruff 0.17.8 and mypy 2.5.0 (Home Assistant core's), and unused imports removed from the tests, which the lint settings no longer skip outside the one file that needs it.
 

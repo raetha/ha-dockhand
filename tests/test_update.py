@@ -1413,7 +1413,7 @@ async def test_entity_not_double_scheduled_when_add_fires_twice_before_task_runs
 
 # Note: removal when update entities are disabled, or a container
 # disappears, is NOT tested here — that logic now lives entirely in
-# __init__.py's _cleanup_stale_registry/_build_live_sets, alongside every
+# registry_cleanup.py's _cleanup_stale_registry/_build_live_sets, alongside every
 # other conditionally-present entity type. See test_init.py.
 
 

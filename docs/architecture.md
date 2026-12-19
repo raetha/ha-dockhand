@@ -31,7 +31,7 @@ The registry overwrites `manufacturer`/`model`/`name` on every `async_get_or_cre
 
 ## 2. Entity cleanup
 
-Cleanup is central, in `__init__.py`: `_build_live_sets()` computes what exists from all coordinators, and `_cleanup_stale_registry()` removes what doesn't, after every setup and poll. Its registry passes are skipped while the live sets and the entry's numbers of devices and entities are what the last cleanup left (`cleanup_seen`), which is most polls. Never build per-platform removal.
+Cleanup is central, in `registry_cleanup.py`: `_build_live_sets()` computes what exists from all coordinators, and `_cleanup_stale_registry()` removes what doesn't, after every setup and poll. Its registry passes are skipped while the live sets and the entry's numbers of devices and entities are what the last cleanup left (`cleanup_seen`), which is most polls. Never build per-platform removal.
 
 Recreating an entity cleanup removed is each platform's job: every platform checks `helpers.already_registered()` against `entry.runtime_data.known_entity_ids`, a set made fresh on every setup (§9).
 

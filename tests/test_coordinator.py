@@ -1364,7 +1364,7 @@ async def test_slow_container_vulnerabilities_failure_is_recorded(
 async def test_slow_feature_api_failure_returns_empty(hass: HomeAssistant):
     """A failed images fetch must not look like an environment with no
     images: fetch_failures tells them apart for cleanup
-    (__init__.py's _build_live_sets)."""
+    (registry_cleanup.py's _build_live_sets)."""
     client = _make_client(envs=[ENV1])
     client.async_get_images = AsyncMock(side_effect=Exception("timeout"))
     coord = _slow(hass, client)
