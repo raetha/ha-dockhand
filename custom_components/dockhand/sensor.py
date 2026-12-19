@@ -1998,7 +1998,7 @@ class DockhandStackUpdateCountSensor(BaseFastStackSensor):
 class BaseSlowEnvSensor(CoordinatorEntity[DockhandSlowCoordinator], SensorEntity):
     _attr_has_entity_name = True
     # Overridden by subclasses whose *value* (existence is handled
-    # entirely by cleanup — see __init__.py's _build_live_sets, not this)
+    # entirely by cleanup — see registry_cleanup.py's _build_live_sets, not this)
     # depends on a resource fetch that can fail independently of the
     # overall slow poll succeeding — see coordinator.py's _unwrap and
     # docs/architecture.md §9. None (the default) means "not gated on any

@@ -31,7 +31,7 @@ Every checklist step, with ha-dockhand-cards reviewed alongside (its own `docs/a
 - Upstream: Dockhand `main` to 2026-12-17 (stacks report `ownContainer`, already covered by `systemContainer`; UI and backup fixes); Home Assistant 2026.12.2 and core's `dev` (the 2026.12 deprecations were fixed through #133 and #134; the Portainer integration has had only library bumps). developers.home-assistant unchanged since 2026-10-16.
 - Translations: every locale has every key; Dockhand 1.0.61 added no language.
 - Documentation: the changelog has its summary and Keep a Changelog section order back (Changed before Fixed), and an Internal line for the tool updates; no diary comments found in code, tests or scripts.
-- Refactoring, proposed for after the release: `__init__.py`'s registry cleanup (`_build_live_sets` and `_cleanup_stale_registry_now`, about 1,100 of its 1,800 lines) would read better as its own module; a pure move, best done when nothing else is in flight.
+- Refactoring: `__init__.py`'s registry cleanup (`_build_live_sets`, `_cleanup_stale_registry` and their constants, about 1,200 of its 1,800 lines) moved, unchanged, into `registry_cleanup.py` (the owner chose to include it in this release); `async_remove_config_entry_device` stays in `__init__.py`, where Home Assistant looks for it.
 - The product as users run it: the owner's diagnostics from 2026-12-18 (shared for the vulnerability entities) showed nothing else to fix.
 
 ## 2026-12-01: final review for 2.2.0
