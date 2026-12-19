@@ -17,6 +17,7 @@ A Dockhand **Version** sensor and Dockhand's own icon, Basque translations, clea
 
 ### Fixed
 
+- A container's State sensor has its own icon when the container is created, being removed or dead, and a stack's Status sensor when the stack is restarting or created, instead of the plain Docker or stack icon.
 - Setup asks for the API token when the address answers 403 Forbidden without one, not only 401: a proxy in front of Dockhand, such as a Dockhand app in Home Assistant, may refuse a request without a token itself ([#114](https://github.com/raetha/ha-dockhand/issues/114)).
 - A stack's Network in/out and Disk read/write sensors no longer log "state is not strictly increasing" or put false spikes in long-term statistics when one of its containers restarts ([#135](https://github.com/raetha/ha-dockhand/issues/135)). They're now state class `total`, so a restart shows as a dip; existing statistics carry on, with nothing to fix.
 - No more deprecation warnings on Home Assistant 2026.12 about `DeviceInfo.get('identifiers')`, `UNDEFINED` and `UndefinedType`, which would stop the integration working in 2027.12 ([#133](https://github.com/raetha/ha-dockhand/issues/133), [#134](https://github.com/raetha/ha-dockhand/issues/134)). Older Home Assistant releases keep working.
