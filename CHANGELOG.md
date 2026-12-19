@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-19
+
 A Dockhand **Version** sensor and Dockhand's own icon, Basque translations, clearer messages when setup can't reach Dockhand, and support for what Dockhand 1.0.61 changed. Entities no longer look deleted while the integration starts, and Home Assistant 2026.12's deprecation warnings are gone. Nothing to do before upgrading.
 
 ### Added
@@ -1594,7 +1596,8 @@ No-auth installations are unaffected.
 
 Initial stable release.
 
-[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.2.0...HEAD
+[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.3.0...HEAD
+[2.3.0]: https://github.com/raetha/ha-dockhand/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/raetha/ha-dockhand/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/raetha/ha-dockhand/compare/2.0.1...2.1.0
 [2.0.1]: https://github.com/raetha/ha-dockhand/compare/2.0.0...2.0.1
