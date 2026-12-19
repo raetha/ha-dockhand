@@ -4,7 +4,7 @@
 
 ### Added
 
-- Basque (Euskara) translations for the integration.
+- Basque (Euskara) translations for the integration, thanks to @jokinzengotita ([#138](https://github.com/raetha/ha-dockhand/pull/138)).
 - **Version** sensor on the Dockhand device: the Dockhand version running, for every install (the update entity needs an admin token and Docker access to Dockhand's own container). The cards' dashboard shows it as a badge.
 - A Dockhand icon, `dockhand:logo`, drawn from Dockhand's own ship: the Version sensor uses it, and you can give it to any entity, card or badge that takes an icon. The integration loads it on every page of Home Assistant; the phone apps' native widgets, which don't use Home Assistant's web pages, can't show it.
 
