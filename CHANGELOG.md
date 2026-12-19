@@ -2,11 +2,18 @@
 
 ## [Unreleased]
 
+A Dockhand **Version** sensor and Dockhand's own icon, Basque translations, clearer messages when setup can't reach Dockhand, and support for what Dockhand 1.0.61 changed. Entities no longer look deleted while the integration starts, and Home Assistant 2026.12's deprecation warnings are gone. Nothing to do before upgrading.
+
 ### Added
 
 - Basque (Euskara) translations for the integration, thanks to @jokinzengotita ([#138](https://github.com/raetha/ha-dockhand/pull/138)).
 - **Version** sensor on the Dockhand device: the Dockhand version running, for every install (the update entity needs an admin token and Docker access to Dockhand's own container). The cards' dashboard shows it as a badge.
 - A Dockhand icon, `dockhand:logo`, drawn from Dockhand's own ship: the Version sensor uses it, and you can give it to any entity, card or badge that takes an icon. The integration loads it on every page of Home Assistant; the phone apps' native widgets, which don't use Home Assistant's web pages, can't show it.
+
+### Changed
+
+- When setup can't reach Dockhand, the message says why (host name not found, connection refused, a certificate problem, a timeout, or the HTTP status, such as 403 Forbidden from a proxy in front of Dockhand), and it's logged as a warning, since debug logging can't be turned on before setup ([#136](https://github.com/raetha/ha-dockhand/issues/136)).
+- Sharper Dockhand icon and logo in Home Assistant, made from Dockhand's own SVG logo. The icon now shows the ship alone, which stays readable at the small sizes Home Assistant shows it.
 
 ### Fixed
 
@@ -17,14 +24,10 @@
 - Docker event entities are unavailable, and the live feed isn't held open, where Dockhand doesn't send events. From Dockhand 1.0.61 that's any environment with **Activity collection** off, Hawser Edge ones included; **Metrics collection** alone no longer counts.
 - With Dockhand 1.0.61 or later, an environment whose Docker host can't be reached is reported as a failed fetch (a log warning and a repair notice) instead of being read as having no containers, stacks or images, so its devices are kept however long the host stays down.
 
-### Changed
-
-- When setup can't reach Dockhand, the message says why (host name not found, connection refused, a certificate problem, a timeout, or the HTTP status, such as 403 Forbidden from a proxy in front of Dockhand), and it's logged as a warning, since debug logging can't be turned on before setup ([#136](https://github.com/raetha/ha-dockhand/issues/136)).
-- Sharper Dockhand icon and logo in Home Assistant, made from Dockhand's own SVG logo. The icon now shows the ship alone, which stays readable at the small sizes Home Assistant shows it.
-
 ### Internal
 
 - The README links its own files relatively again, so the Marketplace shows them from the version you're looking at (a test build included), not only once they reach `main`.
+- ruff 0.17.8 and mypy 2.5.0 (Home Assistant core's), and unused imports removed from the tests, which the lint settings no longer skip outside the one file that needs it.
 
 ## [2.2.0] - 2026-12-01
 

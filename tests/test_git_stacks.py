@@ -28,10 +28,6 @@ from custom_components.dockhand.binary_sensor import (
 from custom_components.dockhand.button import (
     DockhandGitStackDeployButton,
 )
-from custom_components.dockhand.coordinator import (
-    DockhandFastCoordinator,
-    DockhandSlowCoordinator,
-)
 from custom_components.dockhand.sensor import (
     DockhandGitStackLastSyncSensor,
     DockhandGitStackSyncStatusSensor,

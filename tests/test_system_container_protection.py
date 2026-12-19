@@ -19,7 +19,7 @@ stack_action_uids/runtime_control_uids).
 
 from __future__ import annotations
 
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import MagicMock
 
 from custom_components.dockhand.button import async_setup_entry as button_setup
 from custom_components.dockhand.number import async_setup_entry as number_setup

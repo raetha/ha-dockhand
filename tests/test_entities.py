@@ -10,14 +10,13 @@ platform setup required.
 """
 
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 from homeassistant.const import EntityCategory
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.dockhand.installs import InstallSkipped
-from custom_components.dockhand.api import DockhandPermissionError
 
 from .conftest import config_entry, container, fast_coordinator, slow_coordinator
 
