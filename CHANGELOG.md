@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- When Dockhand runs as a Home Assistant app that opens inside Home Assistant, the devices' **Visit** links open the app's page there instead of its internal address, which no browser can reach. Home Assistant opens an app at its start, so they land on Dockhand's dashboard rather than the exact page.
+
 ## [2.3.0] - 2026-12-19
 
 A Dockhand **Version** sensor and Dockhand's own icon, Basque translations, clearer messages when setup can't reach Dockhand, and support for what Dockhand 1.0.61 changed. Entities no longer look deleted while the integration starts, and Home Assistant 2026.12's deprecation warnings are gone. Nothing to do before upgrading.
