@@ -9,7 +9,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import DockhandConfigEntry
-from .const import CONF_API_URL, CONTAINER_EVENT_TYPES
+from .const import CONTAINER_EVENT_TYPES
 from .entity import DockhandContainerEntity
 from .entity_defaults import enabling_chosen
 from .events import container_event_signal, env_sends_events
@@ -27,7 +27,7 @@ async def async_setup_entry(
         entry.entry_id, entry.options, async_add_entities
     )
     fast = entry.runtime_data.fast_coordinator
-    base_url: str = entry.data.get(CONF_API_URL, "")
+    base_url = entry.runtime_data.link_url
     known_ids = entry.runtime_data.known_entity_ids
     pending_readd_ids = entry.runtime_data.pending_readd_entity_ids
 
