@@ -16,6 +16,24 @@ Quality, security and housekeeping reviews of the integration, its tests and CI.
 10. **Leftovers:** finished experiments, migrations older than the downgrade rule needs ([architecture.md](architecture.md) §4), unused code, stale comments and docs (`CLAUDE.md`, `docs/development.md`, the README).
 11. **Record it:** a dated section below, and changelog lines for anything users notice.
 
+## 2026-12-19: final review for 2.3.0
+
+Every checklist step, with ha-dockhand-cards reviewed alongside (its own `docs/audits.md`).
+
+- Open pull requests: none. Every action pin matches its tag and is the latest release; hassfest is on master's head. ruff 0.17.6 → 0.17.8 and mypy 2.4.1 → 2.5.0 (core's pin; core's `[mypy]` section unchanged). PHCC 0.13.375 (HA 2026.10.4) is still the newest, though Home Assistant 2026.12.2 is out.
+- Security: `pip-audit` finds only test dependencies pinned by Home Assistant 2026.10.4 (pillow, orjson); nothing ships (`requirements` is empty). CodeQL 2.27.7 (Python, Actions): no security findings; its notes were unused imports in the tests, now removed, plus imports and names it can't see used (generic base classes, `_LEGACY_CONF_*`). The tests had skipped ruff's unused-import check everywhere for one file's `locals()` trick: now only that file does, and the ignore list's entries for rules that aren't selected are gone. Code scanning and Dependabot alerts can't be read from a session (ask the owner).
+- Design: the new saved copy of the 10-minute data sits in Home Assistant's private `.storage`, like the config entry that holds the token; it holds no `tlsKey`/`hawserToken` (never kept in the data), and is deleted with the entry. Diagnostics redaction unchanged.
+- Workflows and repository settings: unchanged since 2026-12-01 and still as `repo-workflow` describes (main ruleset active, squash only, `dev` protected with force pushes allowed). The contributor-credit rule (changelog `thanks to @login`, `Co-authored-by:` kept in the release squash) is in `CLAUDE.md` and `docs/development.md`.
+- Tests, ruff, mypy, quality scale rules: pass, 100% coverage. Poll benchmark: 192 containers and 6,336 entities take about 0.035 s per quiet poll.
+- Quality scale: recorded in `docs/quality-scale.md`; two comments brought up to date.
+- Entity model: the Version sensor is a diagnostic state, not an attribute; nothing new churns.
+- Found and fixed: a container's State sensor had no icon for created, removing or dead, and a stack's Status none for restarting or created (`tests/test_icons.py` now checks every state has one). The cards had no look for a removing container either (fixed there).
+- Upstream: Dockhand `main` to 2026-12-17 (stacks report `ownContainer`, already covered by `systemContainer`; UI and backup fixes); Home Assistant 2026.12.2 and core's `dev` (the 2026.12 deprecations were fixed through #133 and #134; the Portainer integration has had only library bumps). developers.home-assistant unchanged since 2026-10-16.
+- Translations: every locale has every key; Dockhand 1.0.61 added no language.
+- Documentation: the changelog has its summary and Keep a Changelog section order back (Changed before Fixed), and an Internal line for the tool updates; no diary comments found in code, tests or scripts.
+- Refactoring: `__init__.py`'s registry cleanup (`_build_live_sets`, `_cleanup_stale_registry` and their constants, about 1,200 of its 1,800 lines) moved, unchanged, into `registry_cleanup.py` (the owner chose to include it in this release); `async_remove_config_entry_device` stays in `__init__.py`, where Home Assistant looks for it.
+- The product as users run it: the owner's diagnostics from 2026-12-18 (shared for the vulnerability entities) showed nothing else to fix.
+
 ## 2026-12-01: final review for 2.2.0
 
 - Open pull requests: none (this cycle's Dependabot updates went in through #121). Every action pin matches its tag and is the latest release; hassfest is on master's head. ruff 0.17.6, mypy 2.4.1 and PHCC 0.13.375 (HA 2026.10.4) are still the newest; Home Assistant 2026.11.3 is out, still with no PHCC past 2026.10.4. `pip-audit`: only pillow, test-only through Home Assistant's pin, as before. CodeQL (Python, Actions) passed on the latest `dev` push; code scanning and Dependabot alerts can't be read from a session (ask the owner).

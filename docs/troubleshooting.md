@@ -4,11 +4,26 @@
 
 ## Troubleshooting
 
-**Cannot connect** Check the API URL is reachable from the HA host. If authentication is enabled, confirm your API token starts with `dh_` and was copied in full.
+**Cannot connect** The message says why in brackets, and Home Assistant's log has it as a warning:
+
+- *host name not found*: the name in the address doesn't resolve from the Home Assistant host.
+- *Connection refused*, or another network error: nothing listens at that address and port, or a firewall is in the way.
+- *TLS certificate not accepted*: an `https://` address with a self-signed or expired certificate; untick **Verify SSL certificate** or fix the certificate.
+- *no answer in time*: the address took too long to answer.
+- *HTTP 403 Forbidden*: something refused the request, usually a proxy or a Dockhand app in front of Dockhand that wants its own credentials (see below).
+- *HTTP 404, 502* and so on: the address answered, but not with Dockhand's API at that path, or a proxy couldn't reach Dockhand.
+
+If authentication is enabled, confirm your API token starts with `dh_` and was copied in full. For more detail before the integration is set up (when its **Enable debug logging** isn't there yet), add this to `configuration.yaml` and restart:
+
+```yaml
+logger:
+  logs:
+    custom_components.dockhand: debug
+```
 
 **"That address answered, but not as Dockhand's API"** Something answered at that address, but not Dockhand: usually Home Assistant's own page for an app (an address ending in `/app/...`) or a login page in front of Dockhand. Enter the address and port Dockhand itself listens on. With debug logging on, the log shows what answered instead (`answered HTTP 200 (text/html), not JSON`).
 
-**Dockhand running as a Home Assistant app (add-on)** Home Assistant's sidebar page for the app can't be used: it needs your Home Assistant login. Use the app's hostname instead, which is its slug with hyphens for underscores (`469b7386_dockhand` becomes `469b7386-dockhand`), and the port the app gives for direct access, for example `http://469b7386-dockhand:3001`. The app has to pass requests straight to Dockhand on that port. Some apps also want a secret header of their own there, which the integration can't send; if yours does, ask its maintainer to accept Dockhand's API token instead.
+**Dockhand running as a Home Assistant app (add-on)** Home Assistant's sidebar page for the app can't be used: it needs your Home Assistant login. Use the app's hostname instead, which is its slug with hyphens for underscores (`469b7386_dockhand` becomes `469b7386-dockhand`), and the port the app gives for direct access, for example `http://469b7386-dockhand:3001`. The app has to pass requests straight to Dockhand on that port. Some apps also want a secret header of their own there, which the integration can't send; if yours does, ask its maintainer to accept Dockhand's API token instead. JigSawFr's Dockhand app does from 1.0.60.2-beta.2 with its `direct_api_token_access` option on: turn on authentication in Dockhand, create an API token there, and give the integration the address above and that token.
 
 **The integration's devices are there, but their entities are unavailable** The integration can't currently read Dockhand. The integration's card, and the log, say why (an address that isn't Dockhand's API, a network error, a token without permission). Once it can read Dockhand again, everything comes back on the next poll.
 
@@ -27,7 +42,7 @@
 
 ## Known limitations
 
-- **Live updates need Dockhand to watch an environment's Docker events.** Environments that collect neither activity nor metrics, or a token without `activity: view`, only change on the next poll (see [Data Updates](data-updates.md)). Totals such as an environment's running-container count also come from the poll.
+- **Live updates need Dockhand to watch an environment's Docker events.** Environments that don't collect activity, or a token without `activity: view`, only change on the next poll (see [Data Updates](data-updates.md)). Totals such as an environment's running-container count also come from the poll.
 - **Docker events arrive late in batches.** Dockhand's event collection mode is on Poll; Stream delivers them as they happen, and Dockhand before 1.0.59 also loses some while polling (see [Data Updates](data-updates.md)).
 - **Some schedules can't be paused or run from here.** Dockhand can't run scheduled reports or stack deploys on demand, and can't pause backup-repository maintenance without it disappearing from its schedule list, so those get no Run now or Enabled entity.
 - **No build-cache pruning.** Dockhand's API has no build-cache prune, so `dockhand.prune` can't do it either.

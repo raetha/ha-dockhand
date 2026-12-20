@@ -296,6 +296,13 @@ def api_client() -> MagicMock:
         "cronExpression": "0 3 * * 0",
         "pruneMode": "dangling",
     }
+    client.async_get_build_cache_prune_settings.return_value = {
+        "enabled": False,
+        "cronExpression": "0 3 * * 0",
+        "pruneMode": "dangling",
+        "until": "24h",
+        "reservedSpace": "",
+    }
     client.async_get_scanner_setting.return_value = "grype"
     client.async_get_event_collection.return_value = {"mode": "stream", "interval": 60}
     client.async_check_self_update.return_value = {

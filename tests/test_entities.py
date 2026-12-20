@@ -10,14 +10,13 @@ platform setup required.
 """
 
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock
 
 from homeassistant.const import EntityCategory
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.dockhand.installs import InstallSkipped
-from custom_components.dockhand.api import DockhandPermissionError
 
 from .conftest import config_entry, container, fast_coordinator, slow_coordinator
 
@@ -2607,6 +2606,7 @@ def _make_image_setup_entry(hass, images):
         fast_coordinator=fast,
         slow_coordinator=slow,
         update_coordinator=None,
+        version_coordinator=MagicMock(),
         client=MagicMock(),
         known_entity_ids=set(),
         pending_readd_entity_ids=set(),
@@ -3165,6 +3165,7 @@ def _make_container_stats_setup_entry(
         fast_coordinator=fast,
         slow_coordinator=slow,
         update_coordinator=None,
+        version_coordinator=MagicMock(),
         client=MagicMock(),
         known_entity_ids=set(),
         pending_readd_entity_ids=set(),
@@ -3312,6 +3313,16 @@ def test_stack_stats_report_dockhands_own_totals():
     assert sensors["block_write"].native_value == 4096
     assert sensors["running_containers"].native_value == 2
     assert sensors["cpu_percent"].extra_state_attributes is None
+
+
+def test_stack_byte_counts_may_drop_when_a_container_restarts():
+    """Sums over the stack's containers drop partway when one restarts:
+    TOTAL, not TOTAL_INCREASING like a container's own (#135)."""
+    from homeassistant.components.sensor import SensorStateClass
+
+    sensors = _stack_stats_sensors({"myapp": MYAPP_STACK_STATS})
+    for key in ("network_rx", "network_tx", "block_read", "block_write"):
+        assert sensors[key].state_class == SensorStateClass.TOTAL, key
 
 
 def test_stack_stats_have_no_memory_percent():

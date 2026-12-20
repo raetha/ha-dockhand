@@ -2,6 +2,37 @@
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-19
+
+A Dockhand **Version** sensor and Dockhand's own icon, Basque translations, clearer messages when setup can't reach Dockhand, and support for what Dockhand 1.0.61 changed. Entities no longer look deleted while the integration starts, and Home Assistant 2026.12's deprecation warnings are gone. Nothing to do before upgrading.
+
+### Added
+
+- Basque (Euskara) translations for the integration, thanks to @jokinzengotita ([#138](https://github.com/raetha/ha-dockhand/pull/138)).
+- **Version** sensor on the Dockhand device: the Dockhand version running, for every install (the update entity needs an admin token and Docker access to Dockhand's own container). The cards' dashboard shows it as a badge.
+- A Dockhand icon, `dockhand:logo`, drawn from Dockhand's own ship: the Version sensor uses it, and you can give it to any entity, card or badge that takes an icon. The integration loads it on every page of Home Assistant; the phone apps' native widgets, which don't use Home Assistant's web pages, can't show it.
+
+### Changed
+
+- When setup can't reach Dockhand, the message says why (host name not found, connection refused, a certificate problem, a timeout, or the HTTP status, such as 403 Forbidden from a proxy in front of Dockhand), and it's logged as a warning, since debug logging can't be turned on before setup ([#136](https://github.com/raetha/ha-dockhand/issues/136)).
+- Sharper Dockhand icon and logo in Home Assistant, made from Dockhand's own SVG logo. The icon now shows the ship alone, which stays readable at the small sizes Home Assistant shows it.
+
+### Fixed
+
+- A container's State sensor has its own icon when the container is created, being removed or dead, and a stack's Status sensor when the stack is restarting or created, instead of the plain Docker or stack icon.
+- Setup asks for the API token when the address answers 403 Forbidden without one, not only 401: a proxy in front of Dockhand, such as a Dockhand app in Home Assistant, may refuse a request without a token itself ([#114](https://github.com/raetha/ha-dockhand/issues/114)).
+- A stack's Network in/out and Disk read/write sensors no longer log "state is not strictly increasing" or put false spikes in long-term statistics when one of its containers restarts ([#135](https://github.com/raetha/ha-dockhand/issues/135)). They're now state class `total`, so a restart shows as a dip; existing statistics carry on, with nothing to fix.
+- No more deprecation warnings on Home Assistant 2026.12 about `DeviceInfo.get('identifiers')`, `UNDEFINED` and `UndefinedType`, which would stop the integration working in 2027.12 ([#133](https://github.com/raetha/ha-dockhand/issues/133), [#134](https://github.com/raetha/ha-dockhand/issues/134)). Older Home Assistant releases keep working.
+- After a restart or reload, entities built from the 10-minute data (images, volumes, networks, schedules, git stacks, environment settings, and each container's vulnerability counts) no longer show as no longer provided, offering to delete them, until that data first arrives. The integration keeps a copy of the last complete fetch and starts from it, so they're there from the start, unavailable until the live data lands a few seconds later; Home Assistant's startup still doesn't wait for it, and the copy never causes anything to be removed.
+- Docker event entities are unavailable, and the live feed isn't held open, where Dockhand doesn't send events. From Dockhand 1.0.61 that's any environment with **Activity collection** off, Hawser Edge ones included; **Metrics collection** alone no longer counts.
+- With Dockhand 1.0.61 or later, an environment whose Docker host can't be reached is reported as a failed fetch (a log warning and a repair notice) instead of being read as having no containers, stacks or images, so its devices are kept however long the host stays down.
+
+### Internal
+
+- The registry cleanup (what Dockhand still reports, and removing the rest) moved out of `__init__.py` into its own module, `registry_cleanup.py`, unchanged.
+- The README links its own files relatively again, so the Marketplace shows them from the version you're looking at (a test build included), not only once they reach `main`.
+- ruff 0.17.8 and mypy 2.5.0 (Home Assistant core's), and unused imports removed from the tests, which the lint settings no longer skip outside the one file that needs it.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added
@@ -1565,7 +1596,8 @@ No-auth installations are unaffected.
 
 Initial stable release.
 
-[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.2.0...HEAD
+[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.3.0...HEAD
+[2.3.0]: https://github.com/raetha/ha-dockhand/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/raetha/ha-dockhand/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/raetha/ha-dockhand/compare/2.0.1...2.1.0
 [2.0.1]: https://github.com/raetha/ha-dockhand/compare/2.0.0...2.0.1

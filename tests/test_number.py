@@ -31,10 +31,6 @@ from custom_components.dockhand.number import (
     DockhandContainerPidsLimitNumber,
     async_setup_entry,
 )
-from custom_components.dockhand.coordinator import (
-    DockhandFastCoordinator,
-    DockhandSlowCoordinator,
-)
 
 from .conftest import container, fast_coordinator, slow_coordinator
 

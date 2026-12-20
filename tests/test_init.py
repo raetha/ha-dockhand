@@ -15,17 +15,15 @@ import asyncio
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 
-from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.dockhand import (
-    DockhandData,
     _cleanup_stale_registry,
     _register_devices,
     async_migrate_entry,
@@ -3497,7 +3495,9 @@ def test_removes_the_binary_sensors_settings_switches_replaced(hass: HomeAssista
         _add_entity(hass, entry, f"{p}_image_prune_enabled", domain="switch"),
         _add_entity(hass, entry, f"{p}_collect_activity", domain="switch"),
     ]
-    with patch("custom_components.dockhand.async_check_retired_entities") as check:
+    with patch(
+        "custom_components.dockhand.registry_cleanup.async_check_retired_entities"
+    ) as check:
         _cleanup_stale_registry(hass, entry)
         # Removed after Home Assistant started: the repair is checked again.
         check.assert_called_once_with(hass, entry.entry_id)

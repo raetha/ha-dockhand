@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 244 200">
+<g fill="#000" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke">
+  <!-- crane: tower, jib, hook -->
+  <path d="M169 24v34" stroke="#000" stroke-width="10" fill="none"/>
+  <path d="M158 60h22" stroke="#000" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <rect x="143" y="12" width="60" height="17" rx="6" stroke="none"/>
+  <rect x="194" y="2" width="30" height="88" rx="13"/>
+  <!-- funnel -->
+  <rect x="89" y="22" width="19" height="24" rx="5" stroke="none"/>
+  <rect x="82" y="8" width="35" height="16" rx="6"/>
+  <!-- mast -->
+  <rect x="38" y="27" width="37" height="18" rx="6" stroke="none"/>
+  <!-- superstructure with two windows -->
+  <rect x="28" y="56" width="96" height="70" rx="5"/>
+  <rect x="20" y="42" width="110" height="18" rx="6"/>
+  <!-- container block: two rows, gaps between stacks -->
+  <rect x="104" y="72" width="126" height="26" rx="4"/>
+  <rect x="104" y="98" width="126" height="26" rx="4"/>
+  <!-- hull -->
+  <path d="M6 124H236V138C236 160 207 191 180 191H45C19 191 6 172 6 140Z"/>
+</g>
+<g fill="#fff">
+  <rect x="42" y="72" width="22" height="20" rx="5"/>
+  <rect x="72" y="72" width="22" height="20" rx="5"/>
+  <rect x="146" y="74" width="8" height="48"/>
+  <rect x="188" y="74" width="8" height="48"/>
+  <rect x="20" y="140" width="200" height="10" rx="5"/>
+</g>
+</svg>

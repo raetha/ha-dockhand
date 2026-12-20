@@ -11,7 +11,6 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.dockhand import (
@@ -367,6 +366,19 @@ async def test_no_update_entity_without_permission(hass: HomeAssistant):
         )
         is None
     )
+
+
+async def test_version_sensor(hass: HomeAssistant, loaded_entry: MockConfigEntry):
+    """On every install, whether or not Dockhand's update check works."""
+    entity_id = _entity_id(hass, "sensor", f"{loaded_entry.entry_id}_instance_version")
+    assert entity_id == "sensor.dockhand_dh_test_3000_version"
+    state = hass.states.get(entity_id)
+    assert state.state == "1.0.57"
+    assert state.attributes["icon"] == "dockhand:logo"
+    version = loaded_entry.runtime_data.version_coordinator
+    version.async_set_updated_data("1.0.61")
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "1.0.61"
 
 
 async def test_live_updates_sensor(hass: HomeAssistant, loaded_entry: MockConfigEntry):

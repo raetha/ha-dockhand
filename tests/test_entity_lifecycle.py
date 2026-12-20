@@ -81,10 +81,12 @@ def test_update_and_event_hooks_call_super():
     )
     from custom_components.dockhand.button import DockhandGitStackDeployButton
     from custom_components.dockhand.event import DockhandContainerEventEntity
+    from custom_components.dockhand.sensor import DockhandContainerVulnerabilitySensor
     from custom_components.dockhand.update import ContainerUpdateEntity
 
     for cls in (
         ContainerUpdateEntity,
+        DockhandContainerVulnerabilitySensor,
         DockhandContainerEventEntity,
         DockhandLiveUpdatesBinarySensor,
         DockhandGitStackDeployButton,

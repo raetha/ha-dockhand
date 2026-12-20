@@ -65,7 +65,6 @@ from custom_components.dockhand.helpers import (
     _image_group_device,
     _image_url,
     _image_version_label,
-    _is_update_disabled_by_label,
     _network_group_device,
     _network_url,
     _sched_device,

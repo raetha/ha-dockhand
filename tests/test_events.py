@@ -41,8 +41,9 @@ def _fast_data(**stats) -> dict:
     [
         ({}, False),
         ({"collectActivity": True}, True),
-        ({"collectMetrics": True}, True),
-        ({"connectionType": "hawser-edge"}, True),
+        ({"collectMetrics": True}, False),
+        ({"connectionType": "hawser-edge"}, False),
+        ({"connectionType": "hawser-edge", "collectActivity": True}, True),
         ({"connectionType": "socket", "collectMetrics": False}, False),
     ],
 )

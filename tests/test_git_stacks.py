@@ -20,17 +20,13 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers.typing import UNDEFINED
+from homeassistant.helpers.entity import EntityDescription
 
 from custom_components.dockhand.binary_sensor import (
     DockhandGitStackSyncErrorBinarySensor,
 )
 from custom_components.dockhand.button import (
     DockhandGitStackDeployButton,
-)
-from custom_components.dockhand.coordinator import (
-    DockhandFastCoordinator,
-    DockhandSlowCoordinator,
 )
 from custom_components.dockhand.sensor import (
     DockhandGitStackLastSyncSensor,
@@ -228,7 +224,7 @@ def test_deploy_button_rewrites_when_the_stack_goes_up_or_down():
 def test_deploy_button_has_no_name_before_it_is_added():
     button = _git_deploy_button("running")
     button.platform_data = None
-    assert button.name is UNDEFINED
+    assert button.name is EntityDescription(key="").name
 
 
 def test_deploy_button_icon_is_rocket_when_down():

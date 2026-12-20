@@ -18,6 +18,7 @@ import pytest
 from custom_components.dockhand.api import (
     DockhandAuthError,
     DockhandClient,
+    DockhandEnvUnreachableError,
     DockhandError,
     DockhandFailedError,
     DockhandNotFoundError,
@@ -100,6 +101,15 @@ async def test_request_other_4xx_is_not_a_not_found_error():
 async def test_request_200_returns_json():
     r = await _client(_session(_resp(200, {"k": "v"})))._request("GET", "/api/x")
     assert r == {"k": "v"}
+
+
+async def test_request_unreachable_environment_is_not_an_empty_list():
+    """Dockhand answers `[]` for an environment whose Docker it can't reach,
+    with a header saying so: that's a failed fetch, not "nothing there"."""
+    resp = _resp(200, json_data=[])
+    resp.headers = {"X-Dockhand-Env-Error": "unreachable"}
+    with pytest.raises(DockhandEnvUnreachableError, match="unreachable"):
+        await _client(_session(resp)).async_get_containers(1)
 
 
 async def test_request_200_web_page_is_not_dockhands_api(caplog):
