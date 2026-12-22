@@ -11,3 +11,7 @@ updates:
     target-branch: "dev"
     schedule:
       interval: "weekly"
+    ignore:
+      # Pinned to the Home Assistant version PHCC tests against
+      # (requirements_test.txt); it moves with PHCC, by hand.
+      - dependency-name: "habluetooth"
