@@ -16,6 +16,10 @@ Quality, security and housekeeping reviews of the integration, its tests and CI.
 10. **Leftovers:** finished experiments, migrations older than the downgrade rule needs ([architecture.md](architecture.md) §4), unused code, stale comments and docs (`CLAUDE.md`, `docs/development.md`, the README).
 11. **Record it:** a dated section below, and changelog lines for anything users notice.
 
+## 2026-12-22: release check for 2.3.1
+
+A patch release three days after the full review for 2.3.0, so a check of what changed since rather than the whole checklist again. The one change is links to a Dockhand that runs as a Home Assistant app (#148, for raetha/ha-dockhand-cards#154). No open pull requests; ruff, mypy, PHCC (0.13.375) and every action pin are still the newest. Dockhand 1.0.62 reviewed from source (`docs/development.md`): nothing to fix; release notes for the Dockhand update entity and Docker Hardened Image status noted as proposals. Home Assistant 2026.12.3 is a patch release. Tests, ruff, mypy and the quality scale rules pass with 100% coverage; the quality scale row is in `docs/quality-scale.md`.
+
 ## 2026-12-19: final review for 2.3.0
 
 Every checklist step, with ha-dockhand-cards reviewed alongside (its own `docs/audits.md`).
