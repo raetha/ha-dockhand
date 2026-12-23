@@ -1098,6 +1098,8 @@
     "fetch_resource_stacks": "堆栈",
     "fetch_resource_volume_sizes": "卷大小",
     "fetch_resource_volumes": "卷",
-    "fetch_resource_vulnerabilities": "漏洞计数"
+    "fetch_resource_vulnerabilities": "漏洞计数",
+    "dockhand_upgrade_notes": "升级说明",
+    "dockhand_release_notes_unavailable": "无法从 GitHub 加载 Dockhand 的发行说明。"
   }
 }

@@ -1098,6 +1098,8 @@
     "fetch_resource_stacks": "stacks",
     "fetch_resource_volume_sizes": "volumegroottes",
     "fetch_resource_volumes": "volumes",
-    "fetch_resource_vulnerabilities": "aantallen kwetsbaarheden"
+    "fetch_resource_vulnerabilities": "aantallen kwetsbaarheden",
+    "dockhand_upgrade_notes": "Upgrade-opmerkingen",
+    "dockhand_release_notes_unavailable": "De release-opmerkingen van Dockhand konden niet van GitHub worden geladen."
   }
 }
