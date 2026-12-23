@@ -1098,6 +1098,8 @@
     "fetch_resource_stacks": "Stacks",
     "fetch_resource_volume_sizes": "Volume-Größen",
     "fetch_resource_volumes": "Volumes",
-    "fetch_resource_vulnerabilities": "Schwachstellenzahlen"
+    "fetch_resource_vulnerabilities": "Schwachstellenzahlen",
+    "dockhand_upgrade_notes": "Upgrade-Hinweise",
+    "dockhand_release_notes_unavailable": "Die Versionshinweise von Dockhand konnten nicht von GitHub geladen werden."
   }
 }
