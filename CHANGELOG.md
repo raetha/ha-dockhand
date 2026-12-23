@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-23
+
+Release notes for Dockhand's own updates, with the upgrade notes Dockhand publishes, and links for a Dockhand that runs as a Home Assistant app. Nothing to do before upgrading; update Dockhand Cards to 2.3.1 alongside it.
+
 ### Added
 
 - Release notes on Dockhand's own update entity: the **Upgrade notes** Dockhand publishes for behaviour changes to check before updating (from Dockhand 1.0.62), then the changes of every release the update crosses, read from GitHub as Dockhand's own update dialog does.
@@ -1608,7 +1612,8 @@ No-auth installations are unaffected.
 
 Initial stable release.
 
-[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.3.0...HEAD
+[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.4.0...HEAD
+[2.4.0]: https://github.com/raetha/ha-dockhand/compare/2.3.0...2.4.0
 [2.3.0]: https://github.com/raetha/ha-dockhand/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/raetha/ha-dockhand/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/raetha/ha-dockhand/compare/2.0.1...2.1.0
