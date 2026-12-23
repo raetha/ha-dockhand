@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [2.3.1] - 2026-12-23
+
+Links for a Dockhand that runs as a Home Assistant app. Nothing to do before upgrading; update Dockhand Cards to 2.3.1 alongside it.
+
 ### Fixed
 
 - When Dockhand runs as a Home Assistant app that opens inside Home Assistant, the devices' **Visit** links open the app's page there instead of its internal address, which no browser can reach. Home Assistant opens an app at its start, so they land on Dockhand's dashboard rather than the exact page.
@@ -1605,7 +1609,8 @@ No-auth installations are unaffected.
 
 Initial stable release.
 
-[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.3.0...HEAD
+[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.3.1...HEAD
+[2.3.1]: https://github.com/raetha/ha-dockhand/compare/2.3.0...2.3.1
 [2.3.0]: https://github.com/raetha/ha-dockhand/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/raetha/ha-dockhand/compare/2.1.0...2.2.0
 [2.1.0]: https://github.com/raetha/ha-dockhand/compare/2.0.1...2.1.0
