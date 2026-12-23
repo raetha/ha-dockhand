@@ -56,7 +56,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DockhandConfigEntry
-from .const import CONF_API_URL, CONF_ENABLE_RUNTIME_CONTROLS, DOMAIN
+from .const import CONF_ENABLE_RUNTIME_CONTROLS, DOMAIN
 from .coordinator import DockhandFastCoordinator, DockhandSlowCoordinator
 from .entity_defaults import enabling_chosen
 from .helpers import (
@@ -98,7 +98,7 @@ async def async_setup_entry(
 
     fast = data.fast_coordinator
     slow = data.slow_coordinator
-    base_url: str = entry.data.get(CONF_API_URL, "")
+    base_url = entry.runtime_data.link_url
 
     known_ids = entry.runtime_data.known_entity_ids
     pending_readd_ids = entry.runtime_data.pending_readd_entity_ids

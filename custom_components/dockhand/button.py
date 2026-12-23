@@ -11,7 +11,6 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from . import DockhandConfigEntry
 from .const import (
-    CONF_API_URL,
     CONF_ENABLE_SCHEDULES,
     CONF_ENABLE_UPDATE_ENTITIES,
     DEFAULT_ENABLE_UPDATE_ENTITIES,
@@ -69,7 +68,7 @@ async def async_setup_entry(
         entry.runtime_data.update_coordinator
     )
     client = entry.runtime_data.client
-    base_url: str = entry.data.get(CONF_API_URL, "")
+    base_url = entry.runtime_data.link_url
     # Update entities off also means no Update all button (issue #23).
     update_entities_enabled = entry.options.get(
         CONF_ENABLE_UPDATE_ENTITIES, DEFAULT_ENABLE_UPDATE_ENTITIES

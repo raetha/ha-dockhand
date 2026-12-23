@@ -2610,6 +2610,7 @@ def _make_image_setup_entry(hass, images):
         client=MagicMock(),
         known_entity_ids=set(),
         pending_readd_entity_ids=set(),
+        link_url=BASE_URL,
     )
     return entry
 
@@ -3169,6 +3170,7 @@ def _make_container_stats_setup_entry(
         client=MagicMock(),
         known_entity_ids=set(),
         pending_readd_entity_ids=set(),
+        link_url=BASE_URL,
     )
     return entry
 
