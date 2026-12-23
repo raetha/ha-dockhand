@@ -2,10 +2,6 @@
 
 ## [Unreleased]
 
-### Added
-
-- Release notes on Dockhand's own update entity: the **Upgrade notes** Dockhand publishes for behaviour changes to check before updating (from Dockhand 1.0.62), then the changes of every release the update crosses, read from GitHub as Dockhand's own update dialog does.
-
 ### Fixed
 
 - When Dockhand runs as a Home Assistant app that opens inside Home Assistant, the devices' **Visit** links open the app's page there instead of its internal address, which no browser can reach. Home Assistant opens an app at its start, so they land on Dockhand's dashboard rather than the exact page.

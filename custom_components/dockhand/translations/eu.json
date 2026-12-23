@@ -1098,8 +1098,6 @@
     "fetch_resource_stacks": "stackak",
     "fetch_resource_volume_sizes": "bolumenen tamainak",
     "fetch_resource_volumes": "bolumenak",
-    "fetch_resource_vulnerabilities": "ahultasun kopuruak",
-    "dockhand_upgrade_notes": "Eguneratze-oharrak",
-    "dockhand_release_notes_unavailable": "Ezin izan dira Dockhand-en bertsio-oharrak GitHub-etik kargatu."
+    "fetch_resource_vulnerabilities": "ahultasun kopuruak"
   }
 }

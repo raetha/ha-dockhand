@@ -7,9 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.components.update import UpdateEntityFeature
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -20,7 +18,6 @@ from custom_components.dockhand import (
     async_remove_config_entry_device,
 )
 from custom_components.dockhand.api import DockhandClient
-from custom_components.dockhand.release_notes import CHANGELOG_URL, UPGRADE_NOTES_URL
 from custom_components.dockhand.const import DOMAIN
 from custom_components.dockhand.coordinator import DockhandVersionCoordinator
 from custom_components.dockhand.diagnostics import (
@@ -229,7 +226,7 @@ async def test_dockhand_update_entity(
     assert state.state == "off"
     assert state.attributes["installed_version"] == "1.0.57"
     assert state.attributes["latest_version"] == "1.0.57"
-    assert state.attributes["supported_features"] == UpdateEntityFeature.RELEASE_NOTES
+    assert state.attributes["supported_features"] == 0
 
     version = loaded_entry.runtime_data.version_coordinator
     cases = [
@@ -400,25 +397,3 @@ async def test_live_updates_sensor(hass: HomeAssistant, loaded_entry: MockConfig
     state = hass.states.get(entity_id)
     assert state.state == "off"
     assert state.attributes["in_use"] is False
-
-
-async def test_dockhand_update_entity_release_notes(
-    hass: HomeAssistant,
-    loaded_entry: MockConfigEntry,
-    aioclient_mock: AiohttpClientMocker,
-):
-    aioclient_mock.get(
-        CHANGELOG_URL,
-        json=[{"version": "1.0.58", "date": "2026-11-23", "changes": ["a fix"]}],
-    )
-    aioclient_mock.get(UPGRADE_NOTES_URL, text="## 1.0.58\n\nCheck your schedules.\n")
-    version = loaded_entry.runtime_data.version_coordinator
-    version.self_update = {"updateAvailable": True, "latestVersion": "1.0.58"}
-    version.async_set_updated_data("1.0.57")
-    await hass.async_block_till_done()
-    entity_id = _entity_id(hass, "update", f"{loaded_entry.entry_id}_instance_update")
-    entity = hass.data["entity_components"]["update"].get_entity(entity_id)
-    notes = await entity.async_release_notes()
-    assert "## Upgrade notes" in notes
-    assert "### 1.0.58\n\nCheck your schedules." in notes
-    assert "## 1.0.58 (2026-11-23)\n\n- a fix" in notes

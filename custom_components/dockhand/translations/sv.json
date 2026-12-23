@@ -1098,8 +1098,6 @@
     "fetch_resource_stacks": "stackar",
     "fetch_resource_volume_sizes": "volymstorlekar",
     "fetch_resource_volumes": "volymer",
-    "fetch_resource_vulnerabilities": "antal sårbarheter",
-    "dockhand_upgrade_notes": "Uppgraderingsanteckningar",
-    "dockhand_release_notes_unavailable": "Det gick inte att läsa in versionsinformationen för Dockhand från GitHub."
+    "fetch_resource_vulnerabilities": "antal sårbarheter"
   }
 }

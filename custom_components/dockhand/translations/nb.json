@@ -1098,8 +1098,6 @@
     "fetch_resource_stacks": "stakker",
     "fetch_resource_volume_sizes": "volumstørrelser",
     "fetch_resource_volumes": "volumer",
-    "fetch_resource_vulnerabilities": "antall sårbarheter",
-    "dockhand_upgrade_notes": "Oppgraderingsmerknader",
-    "dockhand_release_notes_unavailable": "Kunne ikke laste inn versjonsmerknadene for Dockhand fra GitHub."
+    "fetch_resource_vulnerabilities": "antall sårbarheter"
   }
 }
