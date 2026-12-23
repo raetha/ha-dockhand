@@ -1098,8 +1098,6 @@
     "fetch_resource_stacks": "stosy",
     "fetch_resource_volume_sizes": "rozmiary woluminów",
     "fetch_resource_volumes": "woluminy",
-    "fetch_resource_vulnerabilities": "liczby podatności",
-    "dockhand_upgrade_notes": "Uwagi do aktualizacji",
-    "dockhand_release_notes_unavailable": "Nie udało się wczytać informacji o wydaniu Dockhand z GitHub."
+    "fetch_resource_vulnerabilities": "liczby podatności"
   }
 }

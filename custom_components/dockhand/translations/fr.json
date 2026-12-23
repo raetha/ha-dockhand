@@ -1098,8 +1098,6 @@
     "fetch_resource_stacks": "stacks",
     "fetch_resource_volume_sizes": "tailles des volumes",
     "fetch_resource_volumes": "volumes",
-    "fetch_resource_vulnerabilities": "nombres de vulnérabilités",
-    "dockhand_upgrade_notes": "Notes de mise à niveau",
-    "dockhand_release_notes_unavailable": "Impossible de charger les notes de version de Dockhand depuis GitHub."
+    "fetch_resource_vulnerabilities": "nombres de vulnérabilités"
   }
 }

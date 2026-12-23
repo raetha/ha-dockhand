@@ -229,7 +229,6 @@ from .helpers import (
     async_common_texts,
 )
 from .installs import DockhandInstaller, install_signal, raise_for_outcome
-from .release_notes import RELEASES_URL, async_dockhand_release_notes
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -380,8 +379,7 @@ class DockhandSelfUpdateEntity(
 
     _attr_has_entity_name = True
     _attr_name = None
-    _attr_release_url = RELEASES_URL
-    _attr_supported_features = UpdateEntityFeature.RELEASE_NOTES
+    _attr_release_url = "https://github.com/Finsys/dockhand/releases"
 
     def __init__(self, coordinator: DockhandVersionCoordinator, entry_id: str) -> None:
         super().__init__(coordinator)
@@ -417,19 +415,6 @@ class DockhandSelfUpdateEntity(
     @override
     def version_is_newer(self, latest_version: str, installed_version: str) -> bool:
         return bool((self.coordinator.self_update or {}).get("updateAvailable"))
-
-    @override
-    async def async_release_notes(self) -> str | None:
-        """The changes and upgrade notes of every release the update
-        crosses, read from GitHub as Dockhand's own update dialog does
-        (release_notes.py)."""
-        latest = (self.coordinator.self_update or {}).get("latestVersion")
-        return await async_dockhand_release_notes(
-            self.hass,
-            self.installed_version,
-            str(latest) if latest else None,
-            await async_common_texts(self.hass),
-        )
 
 
 class ContainerUpdateEntity(CoordinatorEntity[DockhandFastCoordinator], UpdateEntity):
