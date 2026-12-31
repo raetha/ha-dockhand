@@ -662,7 +662,7 @@ def test_extract_runtime_config_missing_host_config():
 
 
 def _make_entry(hass):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     entry = MockConfigEntry(domain="dockhand", data={}, title="test")
     entry.add_to_hass(hass)

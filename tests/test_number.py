@@ -137,7 +137,7 @@ async def test_setup_entry_creates_entities_only_for_stackless_containers(hass):
 
     add_entities.assert_called_once()
     created = add_entities.call_args.args[0]
-    device_ids = {list(e._attr_device_info["identifiers"])[0][1] for e in created}
+    device_ids = {list(e._attr_device_info.identifiers)[0][1] for e in created}
     # Entry-scoped, same as every other platform's container device — a
     # bare identifier here recreated a stray device the 1.9.0 migration
     # then collided with on the next reload (issue #40).
@@ -425,7 +425,7 @@ async def test_a_second_decrease_replaces_the_pending_safety_check():
     first_cancel.assert_called_once()
 
 
-async def test_memory_safety_check_survives_a_failed_revert():
+async def test_memory_safety_check_survives_a_failed_revert(hass):
     """The revert is best effort: a failure is logged, and the entity still
     shows the previous value Dockhand is expected to settle back on."""
     entity = _make_memory_entity({CONTAINER_NAME: {"memory": 536870912}})

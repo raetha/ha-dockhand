@@ -2577,7 +2577,7 @@ def _make_image_setup_entry(hass, images):
     """An entry for sensor.py's async_setup_entry with these images and
     nothing else. A real config entry, since registering the environment's
     devices checks that its entry exists."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from types import SimpleNamespace
 
     fast = MagicMock()
@@ -2610,6 +2610,7 @@ def _make_image_setup_entry(hass, images):
         client=MagicMock(),
         known_entity_ids=set(),
         pending_readd_entity_ids=set(),
+        link_url=BASE_URL,
     )
     return entry
 
@@ -3132,7 +3133,7 @@ async def test_check_updates_button_always_created_regardless_of_options(hass):
 def _make_container_stats_setup_entry(
     hass, enable_resource_stats, stacks=None, stack_stats=None
 ):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
     from types import SimpleNamespace
 
     fast = MagicMock()
@@ -3169,6 +3170,7 @@ def _make_container_stats_setup_entry(
         client=MagicMock(),
         known_entity_ids=set(),
         pending_readd_entity_ids=set(),
+        link_url=BASE_URL,
     )
     return entry
 
