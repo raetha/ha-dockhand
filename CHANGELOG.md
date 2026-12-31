@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- The **Visit** link on schedules, and on the devices that group them, opens Dockhand's Schedules page. It went to an address Dockhand doesn't have.
+
 ## [2.3.1] - 2026-12-30
 
 Links for a Dockhand that runs as a Home Assistant app. Nothing to do before upgrading; update Dockhand Cards to 2.3.1 alongside it.
