@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [2.3.2] - 2026-12-31
+
 One fix, for the links on schedules. Nothing to do before upgrading.
 
 ### Fixed
@@ -1619,7 +1621,8 @@ No-auth installations are unaffected.
 
 Initial stable release.
 
-[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.3.1...HEAD
+[Unreleased]: https://github.com/raetha/ha-dockhand/compare/2.3.2...HEAD
+[2.3.2]: https://github.com/raetha/ha-dockhand/compare/2.3.1...2.3.2
 [2.3.1]: https://github.com/raetha/ha-dockhand/compare/2.3.0...2.3.1
 [2.3.0]: https://github.com/raetha/ha-dockhand/compare/2.2.0...2.3.0
 [2.2.0]: https://github.com/raetha/ha-dockhand/compare/2.1.0...2.2.0
