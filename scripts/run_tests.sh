@@ -9,8 +9,8 @@
 #
 # Both modes use an isolated venv created automatically on first run:
 #   Default:  .venv-sandbox  (ruff + pytest stubs, no homeassistant)
-#   --full:   .venv-full     (pytest-homeassistant-custom-component, which pins
-#                             the HA release — see requirements_test.txt)
+#   --full:   .venv-full     (pytest-homeassistant, which pins the HA
+#                             release — see requirements_test.txt)
 #
 # Override the venv path:
 #   bash scripts/run_tests.sh --full --venv .my-venv
@@ -21,8 +21,8 @@
 # Why pytest requires --full:
 #   Every test file imports from custom_components.dockhand, which loads
 #   __init__.py, which imports homeassistant at module level.  Without a real
-#   homeassistant install (provided by PHCC) pytest cannot collect any tests.
-#   PHCC requires Python 3.14.2+.
+#   homeassistant install (from pytest-homeassistant) pytest cannot collect any tests.
+#   pytest-homeassistant requires Python 3.14.2+.
 #
 # See docs/development.md for venv setup instructions.
 
@@ -50,7 +50,7 @@ done
 # ── Determine venv path and required Python ───────────────────────────────────
 if [[ $FULL -eq 1 ]]; then
     VENV="${VENV:-.venv-full}"
-    MODE_LABEL="full (PHCC, pinned HA per requirements_test.txt)"
+    MODE_LABEL="full (pinned HA per requirements_test.txt)"
 else
     VENV="${VENV:-.venv-sandbox}"
     MODE_LABEL="lint + AST only (pytest requires --full)"
@@ -62,7 +62,7 @@ if [[ ! -f "$VENV/bin/activate" ]]; then
     if [[ $FULL -eq 1 ]]; then
         python3.14 -m venv "$VENV" \
             || { echo "ERROR: python3.14 not found. Python 3.14.2+ is required for --full."; exit 1; }
-        echo "[ setup ] Installing pytest-homeassistant-custom-component..."
+        echo "[ setup ] Installing the test dependencies..."
         "$VENV/bin/pip" install -r requirements_test.txt -q
     else
         "${PYTHON:-python3}" -m venv "$VENV" \

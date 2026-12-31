@@ -91,7 +91,7 @@ jobs:
         run: ruff format --check custom_components/dockhand/ tests/ scripts/
 
   tests:
-    name: Tests (mypy, pytest + PHCC)
+    name: Tests (mypy, pytest)
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -112,7 +112,7 @@ jobs:
       - name: Strict typing (mypy, Home Assistant core settings)
         run: mypy
 
-      # PHCC pins an exact Home Assistant release; see requirements_test.txt.
+      # pytest-homeassistant pins an exact Home Assistant release; see requirements_test.txt.
       - name: Test suite (100% line coverage)
         run: >
           pytest tests/ -v --tb=short

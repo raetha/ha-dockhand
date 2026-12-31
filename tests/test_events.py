@@ -10,7 +10,7 @@ import pytest
 from aiohttp import ClientError
 from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import async_fire_time_changed
+from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.dockhand import events
 from custom_components.dockhand.api import (

@@ -155,10 +155,11 @@ class DockhandLiveUpdatesBinarySensor(BinarySensorEntity):
         self.async_on_remove(self._stream.async_add_listener(self.async_write_ha_state))
 
     @callback
+    @override
     def async_entity_id_changed(self, old_entity_id: str) -> None:
         # Nothing is keyed on entity_id: rename in place (HA 2026.11+), as
         # event.py explains.
-        super().async_entity_id_changed(old_entity_id)  # type: ignore[misc, unused-ignore]
+        super().async_entity_id_changed(old_entity_id)
 
     @property
     @override
