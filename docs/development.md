@@ -143,7 +143,7 @@ Semantic versioning, as defined in [semver.md](semver.md). Config-schema changes
 | --- | --- | --- |
 | `main` | Releases only: one squash-merged pull request per release. Never pushed to directly. | Releases the version if it has no tag yet; deletes test builds; resets `dev` (sync-dev). |
 | `dev` | Adopted work, and Dependabot's updates. `[Unreleased]` is kept current here. | Publishes a test build. |
-| `try/<topic>` | Experiments that may be dropped. Branched from `dev`. | Nothing by itself: open a (draft) pull request into `dev` to run CI. |
+| `try/<topic>` | Experiments that may be dropped. Branched from `dev`. | Nothing by itself: open a pull request into `dev` to run CI. |
 
 Don't end a branch name in `tags` (`try/tags`, `try/dockhand-tags`): HACS's downloader removes every `tags/` from a URL, so HACS validation then reads `hacs.json` from the wrong path and fails.
 
@@ -153,7 +153,7 @@ Day to day:
 
 1. Claude runs `dev`: small, safe changes are committed to it directly; anything else goes on a `try/<topic>` branch with a pull request into `dev`, which Claude squash-merges once CI is green. Either way the `[Unreleased]` line(s) come with the change and `bash scripts/run_tests.sh --full` passes.
 2. The owner installs the test build through the Marketplace to try it on a real Home Assistant.
-3. `dev` stays releasable: a change that needs the owner's decision first waits on its `try/` branch (a draft pull request) until they've seen it.
+3. `dev` stays releasable: a change that needs the owner's decision first waits on its `try/` branch, its pull request open and saying so, until they've seen it. Never a draft: a session can't mark one ready, and GitHub won't merge it.
 
 Releasing (the owner decides when):
 

@@ -2,9 +2,15 @@
 
 ## [Unreleased]
 
+One fix, for the links on schedules. Nothing to do before upgrading.
+
 ### Fixed
 
 - The **Visit** link on schedules, and on the devices that group them, opens Dockhand's Schedules page. It went to an address Dockhand doesn't have.
+
+### Internal
+
+- CI's hassfest action updated to its newest commit; hassfest itself is unchanged.
 
 ## [2.3.1] - 2026-12-30
 
