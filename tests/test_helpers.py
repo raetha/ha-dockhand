@@ -147,10 +147,7 @@ def test_env_settings_url():
 
 
 def test_schedules_url():
-    assert (
-        _schedules_url("http://dh.test:3000")
-        == "http://dh.test:3000/settings/schedules"
-    )
+    assert _schedules_url("http://dh.test:3000") == "http://dh.test:3000/schedules"
 
 
 def test_container_url_empty_base_returns_none():
