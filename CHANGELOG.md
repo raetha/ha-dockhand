@@ -9,7 +9,6 @@
 ### Internal
 
 - The README's badge row gains a **Downloads** badge (release downloads, which is how the Marketplace installs it), and the build badge is named **Build**; the quality scale badge links in full.
-- The tests pin habluetooth to Home Assistant 2026.10.4's version: habluetooth 10, which the test setup picked up unpinned, broke every test's setup.
 - The tests run with Home Assistant's own `pytest-homeassistant` package, on Home Assistant 2026.12 (2026.10 until now).
 
 ## [2.3.0] - 2026-12-19
