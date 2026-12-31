@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import UpdateFailed
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.dockhand import coordinator as coordinator_module
 from custom_components.dockhand.api import (
@@ -2099,7 +2099,7 @@ async def test_schedule_run_in_progress_is_followed_until_it_ends(
     hass: HomeAssistant,
 ):
     from homeassistant.util import dt as dt_util
-    from pytest_homeassistant_custom_component.common import (
+    from pytest_homeassistant.common import (
         async_fire_time_changed,
     )
 

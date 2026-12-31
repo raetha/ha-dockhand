@@ -1283,7 +1283,7 @@ async def test_entity_not_duplicated_within_the_same_session(hass):
     as a real add would do, since already_registered() also checks the
     entity is still registered."""
     from homeassistant.helpers import entity_registry as er
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     fast_coord, entry, _ = _make_setup_env()
     mock_entry = MockConfigEntry(domain="dockhand", entry_id=ENTRY_ID, title="test")
@@ -1308,7 +1308,7 @@ async def test_entity_recreated_on_a_fresh_session_even_if_registry_remembers_it
     the entity objects don't. A fresh known_entity_ids (a new session)
     still creates the entity."""
     from homeassistant.helpers import entity_registry as er
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     fast_coord, entry, _ = _make_setup_env()
     mock_entry = MockConfigEntry(domain="dockhand", entry_id=ENTRY_ID, title="test")
@@ -1335,7 +1335,7 @@ async def test_entity_recreated_within_the_same_session_if_removed(hass):
     update.py had its own separate bug (a differently-named 'seen' set)
     that made it worth explicit coverage in this file too."""
     from homeassistant.helpers import entity_registry as er
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     fast_coord, entry, _ = _make_setup_env()
     mock_entry = MockConfigEntry(domain="dockhand", entry_id=ENTRY_ID, title="test")
@@ -1365,7 +1365,7 @@ async def test_entity_not_double_scheduled_when_add_fires_twice_before_task_runs
     known_entity_ids keeps it throughout. Simulated by calling
     _add_new_entities twice with the entity absent both times."""
     from homeassistant.helpers import entity_registry as er
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from pytest_homeassistant.common import MockConfigEntry
 
     fast_coord, entry, _ = _make_setup_env()
     mock_entry = MockConfigEntry(domain="dockhand", entry_id=ENTRY_ID, title="test")
