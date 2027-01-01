@@ -5,6 +5,7 @@ hassfest only validates quality_scale.yaml for core integrations, so nothing
 else tells a custom integration its file has gone stale. This fetches the
 rule list hassfest itself uses (script/hassfest/quality_scale.py on core's
 dev branch) and fails if quality_scale.yaml:
+  - isn't valid YAML
   - is missing a rule, or lists one core no longer has
   - has a status other than done / todo / exempt
   - has a todo or exempt rule without a comment saying why
@@ -14,6 +15,8 @@ dev branch) and fails if quality_scale.yaml:
 
 It doesn't judge whether a rule marked done really is done — that's the
 audit in docs/quality-scale.md.
+
+Needs PyYAML (pinned in requirements_test.txt).
 
 Usage:
   python3 scripts/check_quality_scale.py              # fetch from GitHub
@@ -30,6 +33,8 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from pathlib import Path
+
+import yaml
 
 RULES_URL = (
     "https://raw.githubusercontent.com/home-assistant/core/dev/"
@@ -65,22 +70,20 @@ def core_rules(source: str) -> dict[str, str]:
 
 
 def our_rules(text: str) -> dict[str, tuple[str, bool]]:
-    """Rule name -> (status, has a comment), from quality_scale.yaml.
-
-    A deliberately small parser for this file's own layout (two-space rule
-    keys under `rules:`, four-space `status:`/`comment:`), so the check
-    needs nothing beyond the standard library.
-    """
+    """Rule name -> (status, has a comment), from quality_scale.yaml."""
+    try:
+        data = yaml.safe_load(text)
+    except yaml.YAMLError as err:
+        sys.exit(f"quality_scale.yaml isn't valid YAML: {err}")
+    entries = data.get("rules") if isinstance(data, dict) else None
+    if not isinstance(entries, dict):
+        sys.exit("quality_scale.yaml has no `rules:` mapping")
     rules: dict[str, tuple[str, bool]] = {}
-    current = None
-    for line in text.splitlines():
-        if m := re.match(r"^  ([a-z0-9-]+):\s*(\S*)\s*$", line):
-            current = m.group(1)
-            rules[current] = (m.group(2), False)  # `rule: done` shorthand
-        elif current and (m := re.match(r"^    status:\s*(\S+)", line)):
-            rules[current] = (m.group(1), rules[current][1])
-        elif current and re.match(r"^    comment:", line):
-            rules[current] = (rules[current][0], True)
+    for name, entry in entries.items():
+        if isinstance(entry, dict):
+            rules[name] = (str(entry.get("status")), bool(entry.get("comment")))
+        else:  # `rule: done` shorthand
+            rules[name] = (str(entry), False)
     return rules
 
 

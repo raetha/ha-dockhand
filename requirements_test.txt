@@ -14,6 +14,9 @@ pytest-cov==7.1.0
 # Home Assistant's Supervisor client, which tests/test_app_link.py needs: the
 # version its hassio integration asks for (move it with the pin above)
 aiohasupervisor==0.11.0
+# For scripts/check_quality_scale.py, whose CI job installs only this, and
+# tests/test_workflows.py: the version Home Assistant pins (move it with the pin above)
+PyYAML==6.0.3
 ruff==0.17.8
 # The mypy release Home Assistant core itself pins (its requirements_test.txt);
 # settings in mypy.ini. Keep both in step with core.
