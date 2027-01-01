@@ -8,7 +8,7 @@ Home Assistant only validates that file for core integrations, and the rules cha
 
 | Check | Where | Catches |
 |---|---|---|
-| `scripts/check_quality_scale.py` | CI (`quality-scale` job), `scripts/run_tests.sh --full` | A rule Home Assistant added or retired that `quality_scale.yaml` doesn't match; an unknown status; a `todo`/`exempt` rule with no reason given; a `quality_scale` tier in `manifest.json` other than the highest one the rules support |
+| `scripts/check_quality_scale.py` | CI (`quality-scale` job), `scripts/run_tests.sh --full` | Invalid YAML; a rule Home Assistant added or retired that `quality_scale.yaml` doesn't match; an unknown status; a `todo`/`exempt` rule with no reason given; a `quality_scale` tier in `manifest.json` other than the highest one the rules support |
 | `mypy` with `mypy.ini` (Home Assistant core's strict settings) | CI (`tests` job), `run_tests.sh --full` | **strict-typing** — including missing `@override` and use of deprecated Home Assistant APIs |
 | `pytest --cov-fail-under=100` | CI (`tests` job), `run_tests.sh --full` | Any line no test runs (**test-coverage** itself asks for 95%) |
 | hassfest | CI | Manifest, translations, and `quality_scale.yaml` syntax |

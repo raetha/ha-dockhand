@@ -12,5 +12,6 @@ updates:
     schedule:
       interval: "weekly"
     ignore:
-      # Follows the Home Assistant version the tests run (requirements_test.txt)
+      # These follow the Home Assistant version the tests run (requirements_test.txt)
       - dependency-name: "aiohasupervisor"
+      - dependency-name: "PyYAML"

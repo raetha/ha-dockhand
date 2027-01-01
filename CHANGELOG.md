@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Internal
+
+- The quality scale check reads `quality_scale.yaml` with PyYAML instead of its own small parser, so a file that isn't valid YAML fails it.
+- The maintainer docs say which security alerts a session can read, and the upstream compatibility table shows its Portainer row again.
+
 ## [2.3.2] - 2026-12-31
 
 One fix, for the links on schedules. Nothing to do before upgrading.

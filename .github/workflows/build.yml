@@ -135,6 +135,9 @@ jobs:
         with:
           python-version: "3.14"
 
+      - name: Install PyYAML (the version pinned in requirements_test.txt)
+        run: pip install "$(grep -E '^PyYAML==' requirements_test.txt)"
+
       - name: Compare quality_scale.yaml with Home Assistant's rule list
         env:
           GITHUB_TOKEN: ${{ github.token }}
