@@ -217,7 +217,8 @@ jobs:
             fi
           fi
           if [ "$released" = true ]; then
-            git push --force origin origin/main:refs/heads/dev
+            # the lease: work pushed to dev since the comparison stops the reset instead of being lost
+            git push --force-with-lease="dev:$(git rev-parse origin/dev)" origin origin/main:refs/heads/dev
             echo "dev reset to main"
           else
             echo "::warning::dev has changes that weren't released: left as it is"

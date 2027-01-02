@@ -6,6 +6,7 @@
 
 - The quality scale check reads `quality_scale.yaml` with PyYAML instead of its own small parser, so a file that isn't valid YAML fails it.
 - The maintainer docs say which security alerts a session can read, and the upstream compatibility table shows its Portainer row again.
+- After a release, `dev` is reset only if nobody pushed to it in the meantime.
 
 ## [2.3.2] - 2026-12-31
 
